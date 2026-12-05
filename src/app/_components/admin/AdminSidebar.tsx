@@ -85,7 +85,18 @@ const menuItems = [
   {
     title: "Stores",
     href: "/admin/stores",
-    icon: Store,
+    icon: FolderTree,
+    children: [
+      {
+        title: "All Stores",
+        href: "/admin/stores",
+      },
+      {
+        title: "Add Store",
+        href: "/admin/stores/add",
+        icon: Plus,
+      },
+    ],
   },
   {
     title: "Inventory",
@@ -155,7 +166,7 @@ export default function AdminSidebar() {
                   <Collapsible
                     key={item.title}
                     defaultOpen={pathname.startsWith(item.href)}
-                    className="group/collapsible"
+                    className="group/collapsible mb-1"
                   >
                     <SidebarMenuItem>
                       <CollapsibleTrigger asChild>
@@ -170,7 +181,7 @@ export default function AdminSidebar() {
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
 
-                      <CollapsibleContent>
+                      <CollapsibleContent className="pt-0.5">
                         <SidebarMenuSub>
                           {item.children.map((child) => (
                             <SidebarMenuSubItem key={child.href}>
@@ -200,6 +211,7 @@ export default function AdminSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
+                    className="mb-1"
                   >
                     <Link href={item.href}>
                       <Icon className="h-5 w-5" />

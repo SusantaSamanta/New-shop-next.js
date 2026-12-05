@@ -56,6 +56,7 @@
 
     // Relations
     addresses address[]
+    managedStore Store? @relation("StoreManager")
   }
 
 
@@ -149,4 +150,47 @@ model address {
   user        users     @relation(fields: [userId], references: [id])
 }
 
+
+
+////////////////////////////// 📋 User Address Model 📋 ////////////////////////////////////////
+
+model Store {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+
+  // Store Manager
+  managerId   String? @unique
+  manager     users?   @relation("StoreManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  // Contact Information
+  email       String?
+  phone       String
+
+  // Store Address
+  address     String
+  city        String
+  state       String
+  pincode     String
+  country     String  @default("India")
+
+  // Store Location
+  latitude    Float
+  longitude   Float
+  serviceRadiusKm Float @default(5)
+
+  // Store Status
+  isActive    Boolean @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  // products    StoreProduct[]
+  // orders      Order[]
+
+  @@index([managerId])
+  @@index([isActive])
+  @@index([latitude, longitude])
+}
 

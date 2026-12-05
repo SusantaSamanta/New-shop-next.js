@@ -1,3 +1,4 @@
+import { sendEmail } from "@/services/sendEmail";
 import { PrismaClient } from "@prisma/client";
 
 /// /api/sign-up
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
                 return Response.json({ success: false, message: "An user in this email already exist." }, { status: 401 });
             }
             else {
-                const updateUser = await prisma.users.update({ 
+                const updateUser = await prisma.users.update({
                     where: {
                         email
                     },
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
                 });
             }
         }
-        else{
+        else {
             const newUser = await prisma.users.create({
                 data: {
                     name,
@@ -54,6 +55,36 @@ export async function POST(request: Request) {
 
 
         console.log("Verification Code : ", verificationOtp);
+
+        const res = await sendEmail(email,
+            "Verify your email",
+            `   <!DOCTYPE html>
+                <html>
+                  <head>
+                    <meta charset="UTF-8">
+                    <title>Verify Your Email</title>
+                  </head>
+                  <body style="font-family: Arial, sans-serif; background: #f9f9f9; padding: 20px; margin: 0;">
+                    <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 500px; margin: auto; background: #ffffff; border-radius: 8px; padding: 20px;">
+                      <tr>
+                        <td style="text-align: center;">
+                          <h2 style="color: #333;">Email Verification</h2>
+                          <p style="font-size: 22px; font-weight: bold; color: #222; letter-spacing: 2px;">${verificationOtp}</p>
+                          <p style="font-size: 12px; color: #888;">This code expires in 1 hour.</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </body>
+                </html>
+
+        `);
+
+
+        if (!res) {
+            return Response.json({ success: false, message: "Failed to send verification email" }, { status: 500 });
+        }
+
+
 
         return Response.json(
             { success: true, message: "Registration successful verification mail send" },
