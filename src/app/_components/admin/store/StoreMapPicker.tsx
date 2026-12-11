@@ -32,7 +32,7 @@ export default function StoreMapPicker({
     return (
         <div className="flex items-center ">
             <div className="space-y-2">
-                <div className="relative max-w-150 h-80 overflow-hidden rounded-xl border">
+                <div className="relative max-w-120 h-65 overflow-hidden rounded-xl border">
                     <Map
                         center={[22.5489, 88.3579]}
                         zoom={13}

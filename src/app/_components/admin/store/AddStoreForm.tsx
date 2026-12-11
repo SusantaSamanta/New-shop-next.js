@@ -58,6 +58,16 @@ export default function AddStoreForm() {
                     </div>
 
                     <div className="space-y-2">
+                        <Label htmlFor="slug">Store Slug *</Label>
+                        <Input
+                            id="slug"
+                            name="slug"
+                            placeholder="e.g. medinipur-main"
+                            required
+                        />
+                    </div>
+
+                    <div className="space-y-2">
                         <Label htmlFor="managerId">Store Manager *</Label>
                         <select
                             id="managerId"
@@ -228,7 +238,7 @@ export default function AddStoreForm() {
 
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-1">
+                <div className="grid gap-5 md:grid-cols-2">
                     <div className="space-y-2">
                         <Label htmlFor="serviceRadius">
                             Service Radius (KM) *

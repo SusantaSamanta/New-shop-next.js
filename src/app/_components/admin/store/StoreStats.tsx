@@ -1,7 +1,8 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
 import {
     Store,
     CheckCircle2,
@@ -15,13 +16,6 @@ type Stats = {
     active: number;
     inactive: number;
     assignedManagers: number;
-};
-
-const dummyStats: Stats = {
-    total: 24,
-    active: 18,
-    inactive: 6,
-    assignedManagers: 20,
 };
 
 const emptyStats: Stats = {
@@ -76,28 +70,17 @@ export default function StoreStats() {
 
     useEffect(() => {
         let active = true;
-
-        const loadStats = async () => {
+        (async () => {
             try {
-                // Dummy data for UI development
-                await new Promise((resolve) => setTimeout(resolve, 500));
-
-                if (active) {
-                    setStats(dummyStats);
-                }
-            } catch {
-                if (active) {
-                    setStats(emptyStats);
-                }
+                const response = await axios.get("/api/admin/stores/stats");
+                if (active) setStats(response.data?.stats ?? emptyStats);
+            } catch (error) {
+                const err = error as { response?: { data?: { message?: string } } };
+                toast.error(err.response?.data?.message || "Failed to load stats.");
             } finally {
-                if (active) {
-                    setIsLoading(false);
-                }
+                if (active) setIsLoading(false);
             }
-        };
-
-        loadStats();
-
+        })();
         return () => {
             active = false;
         };
