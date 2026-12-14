@@ -175,9 +175,8 @@ function CategoryDropdown() {
 
 function SetLocation({ userId }: { userId: string | undefined }) {
 
-    const { userDefaultAddress, setUserDefaultAddress } = useApp();
+    const { userDefaultAddress, setUserDefaultAddress, locationOpen, setLocationOpen } = useApp();
     // const { user } = useSession();
-    const [locationOpen, setLocationOpen] = useState(false);
     const [fetchingLocation, setFetchingLocation] = useState(false);
 
 
@@ -186,7 +185,7 @@ function SetLocation({ userId }: { userId: string | undefined }) {
 
         setFetchingLocation(true);
         async function get() {
-            const data = await getUserDefaultAddress(userId);
+            const data = await getUserDefaultAddress();
             if (data.success) {
                 setUserDefaultAddress(data?.address ?? null);
             } else {

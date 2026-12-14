@@ -11,6 +11,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  useCarousel,
 } from "@/components/ui/carousel";
 import { ChevronRight } from "lucide-react";
 
@@ -18,7 +19,7 @@ const ShopByCategory = () => {
   return (
     <section className="mx-auto lg:px-2 select-none">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-xl font-bold text-green-600 dark:text-white">Shop by Category</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-green-600 dark:text-white">Shop by Category</h2>
 
         <Link
           href="/category"
@@ -32,22 +33,56 @@ const ShopByCategory = () => {
         opts={{
           align: "start",
           dragFree: false,
-          loop: true,
+          // loop: true,
         }}
         className="w-full"
       >
-        <CarouselContent className="-ml-2 py-1">
+        <CategoryCarouselContent />
+      </Carousel>
+    </section>
+  );
+};
+
+export default ShopByCategory;
+
+
+
+
+function CategoryCarouselContent() {
+  const {
+    scrollPrev,
+    scrollNext,
+    canScrollPrev,
+    canScrollNext,
+  } = useCarousel();
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (!event.shiftKey) return;
+
+    event.preventDefault();
+
+    if (event.deltaY > 0 && canScrollNext) {
+      scrollNext();
+    } else if (event.deltaY < 0 && canScrollPrev) {
+      scrollPrev();
+    }
+  };
+
+  return (
+    <>
+      <div onWheel={handleWheel}>
+        <CarouselContent className="-ml-2 gap-2 sm:gap-3 px-3 py-1">
           {categories.map((category, index) => (
             <CarouselItem
               key={index}
-              className="pl-2 basis-1/4 sm:basis-1/6 md:basis-1/8 lg:basis-1/10 xl:basis-1/12"
+              className="pl-0 basis-1/4 sm:basis-1/6 md:basis-1/8 lg:basis-1/10 xl:basis-1/12"
             >
               <Link
                 key={category.value}
                 href={`/category/${category.value}`}
                 className="flex flex-col items-center rounded-xl border p-1 shadow-sm bg-card"
               >
-                <div className="relative h-8 w-8 md:h-10  md:w-10">
+                <div className="relative h-12 w-12 md:h-15  md:w-15">
                   <Image
                     src={category.icon}
                     alt={category.label}
@@ -62,12 +97,15 @@ const ShopByCategory = () => {
             </CarouselItem>
           ))}
         </CarouselContent>
+      </div>
 
-        <CarouselPrevious className="-left-8 hidden lg:flex" />
-        <CarouselNext className="-right-8 hidden lg:flex" />
-      </Carousel>
-    </section>
+      {canScrollPrev && (
+        <CarouselPrevious className="h-8 w-8 -left-6 hidden lg:flex shadow-black/20 shadow-sm" />
+      )}
+
+      <CarouselNext className="h-8 w-8 -right-6 hidden lg:flex shadow-black/20 shadow-sm" />
+    </>
   );
-};
+}
 
-export default ShopByCategory;
+

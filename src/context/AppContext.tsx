@@ -12,18 +12,22 @@ interface AppContextType {
     setUserDefaultAddress: (
         value: UserDefaultAddressType | null
     ) => void;
+    locationOpen: boolean;
+    setLocationOpen: (value: boolean) => void;
 }
 const AppContext = createContext<AppContextType | null>(null)
 
 export const AppContextProvider = ({ children }: { children: ReactNode }) => {
     const [isScrollDown, setIsScrollDown] = useState(false);
     const [userDefaultAddress, setUserDefaultAddress] = useState<UserDefaultAddressType | null>(null);
+    const [locationOpen, setLocationOpen] = useState(false);
 
 
 
     const valueToSend = {
         isScrollDown, setIsScrollDown,
-        userDefaultAddress, setUserDefaultAddress
+        userDefaultAddress, setUserDefaultAddress,
+        locationOpen, setLocationOpen
     }
 
 

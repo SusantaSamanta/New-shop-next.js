@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import * as z from "zod";
-import { Controller, useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { toast } from "sonner";
@@ -34,9 +34,9 @@ export default function StoreForm() {
         city: z.string().min(2, "City is required"),
         state: z.string().min(2, "State is required"),
         pincode: z.string().min(4, "Pincode is required"),
-        latitude: z.coerce.number({ message: "Latitude is required" }).min(-90, "Latitude must be between -90 and 90").max(90, "Latitude must be between -90 and 90"),
-        longitude: z.coerce.number({ message: "Longitude is required" }).min(-180, "Longitude must be between -180 and 180").max(180, "Longitude must be between -180 and 180"),
-        serviceRadiusKm: z.coerce.number({ message: "Service radius is required" }).min(1, "Service radius must be at least 1"),
+        latitude: z.number({ message: "Latitude is required" }).min(-90, "Latitude must be between -90 and 90").max(90, "Latitude must be between -90 and 90"),
+        longitude: z.number({ message: "Longitude is required" }).min(-180, "Longitude must be between -180 and 180").max(180, "Longitude must be between -180 and 180"),
+        serviceRadiusKm: z.number({ message: "Service radius is required" }).min(1, "Service radius must be at least 1"),
         isActive: z.boolean(),
     });
 
@@ -54,12 +54,15 @@ export default function StoreForm() {
             city: "",
             state: "",
             pincode: "",
-            latitude: 0,
-            longitude: 0,
+            latitude: undefined as unknown as number,
+            longitude: undefined as unknown as number,
             serviceRadiusKm: 5,
             isActive: true,
         },
     });
+
+    const watchedLatitude = useWatch({ control: form.control, name: "latitude" });
+    const watchedLongitude = useWatch({ control: form.control, name: "longitude" });
 
     ///// If the form is in edit mode, fetch previous data ////
     useEffect(() => {
@@ -80,9 +83,9 @@ export default function StoreForm() {
                         city: store.city ?? "",
                         state: store.state ?? "",
                         pincode: store.pincode ?? "",
-                        latitude: store.latitude ?? 0,
-                        longitude: store.longitude ?? 0,
-                        serviceRadiusKm: store.serviceRadiusKm ?? 5,
+                        latitude: typeof store.latitude === "number" ? store.latitude : (undefined as unknown as number),
+                        longitude: typeof store.longitude === "number" ? store.longitude : (undefined as unknown as number),
+                        serviceRadiusKm: typeof store.serviceRadiusKm === "number" ? store.serviceRadiusKm : 5,
                         isActive: store.isActive ?? true,
                     });
                 }
@@ -423,8 +426,8 @@ export default function StoreForm() {
                                                     placeholder="e.g. 22.425000"
                                                     aria-invalid={fieldState.invalid}
                                                     disabled={isLoadingPreviousInfo}
-                                                    value={field.value ?? ""}
-                                                    onChange={(e) => field.onChange(e.target.value === "" ? "" : e.target.valueAsNumber)}
+                                                    value={field.value === undefined || field.value === null || (typeof field.value === "number" && Number.isNaN(field.value)) ? "" : field.value}
+                                                    onChange={(e) => field.onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)}
                                                 />
                                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                             </Field>
@@ -449,8 +452,8 @@ export default function StoreForm() {
                                                     placeholder="e.g. 87.319000"
                                                     aria-invalid={fieldState.invalid}
                                                     disabled={isLoadingPreviousInfo}
-                                                    value={field.value ?? ""}
-                                                    onChange={(e) => field.onChange(e.target.value === "" ? "" : e.target.valueAsNumber)}
+                                                    value={field.value === undefined || field.value === null || (typeof field.value === "number" && Number.isNaN(field.value)) ? "" : field.value}
+                                                    onChange={(e) => field.onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)}
                                                 />
                                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                                             </Field>
@@ -464,7 +467,11 @@ export default function StoreForm() {
                                     <FieldLabel>Select on Map</FieldLabel>
                                     <span className="text-xs text-muted-foreground">MapTiler</span>
                                 </div>
-                                <StoreMapPicker onLocationChange={handleMapLocationChange} />
+                                <StoreMapPicker
+                                    onLocationChange={handleMapLocationChange}
+                                    latitude={watchedLatitude}
+                                    longitude={watchedLongitude}
+                                />
                             </div>
                         </div>
 
@@ -566,3 +573,6 @@ export default function StoreForm() {
         </form>
     );
 }
+
+
+

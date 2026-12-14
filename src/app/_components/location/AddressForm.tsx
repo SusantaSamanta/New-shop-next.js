@@ -21,6 +21,7 @@ import axios from "axios";
 import { useEffect } from "react";
 import { EditAddressType } from "@/type/addressTypes";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 type AddressFormProps = {
     selectedLocation: {
@@ -61,6 +62,7 @@ export default function AddressForm({
     onClose,
 }: AddressFormProps) {
 
+    const router = useRouter()
 
     const { status } = useSession();
 
@@ -92,6 +94,7 @@ export default function AddressForm({
 
         if (status !== "authenticated") {
             toast.error("Please login to save location.");
+            router.replace("/sign-in");
             return;
         }
 

@@ -20,6 +20,8 @@ import {
 import { profile_page_banner } from "../../../../assets/bannerImages/BannerImages";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
+import { useApp } from "@/context/AppContext";
+import { useSession } from "next-auth/react";
 
 /* ------------------------------------------------------------------ */
 /*                              Types                                  */
@@ -412,6 +414,8 @@ function LinkSection({ rows }: { rows: LinkRow[] }) {
 
 export default function ProfilePage() {
     const { setIsCartOpen } = useCart();
+    const { setLocationOpen } = useApp();
+    const { data: session, status } = useSession();
 
     return (
         <div className="w-full h-auto flex items-center justify-center gap-3 flex-wrap pt-5 pb-15 md:py-6">
@@ -459,12 +463,26 @@ export default function ProfilePage() {
                                 <PenLine size={15} /> Edit Profile
                             </button>
 
-                            <button
-                                type="button"
-                                className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
-                            >
-                                Help Center
-                            </button>
+                            {
+                                status === "loading" ?
+                                    <div className=" w-25 bg-card animate-pulse rounded-md"/>
+                                     :
+                                    session?.user.role === 'ADMIN' ?
+                                        <Link
+                                            href={'/admin'}
+                                            className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
+                                        >
+                                            Dashboard
+                                        </Link>
+                                        :
+                                        <button
+                                            type="button"
+                                            className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
+                                        >
+                                            Help Center
+                                        </button>
+
+                            }
                         </div>
                     </div>
 
@@ -491,7 +509,9 @@ export default function ProfilePage() {
                                 onClick={
                                     link.key === "cart"
                                         ? () => setIsCartOpen(true)
-                                        : undefined
+                                        : link.key === "addresses"
+                                            ? () => setLocationOpen(true)
+                                            : undefined
                                 }
                             />
                         ))}
