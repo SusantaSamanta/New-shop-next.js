@@ -34,7 +34,7 @@ const ProductSection = ({
         <section className="mx-auto select-none lg:px-2">
             {/* Section Header */}
             <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-lg sm:text-xl font-bold text-green-600 dark:text-white">
+                <h2 className="text-lg sm:text-2xl font-bold text-gray-700 dark:text-white">
                     {title}
                 </h2>
 
@@ -106,6 +106,7 @@ function ProductCarouselContent({
                             className="pl-0 basis-auto"
                         >
                             <ProductCard
+                                width="fixed"
                                 product={product}
                                 onQuantityChange={onQuantityChange}
                             />

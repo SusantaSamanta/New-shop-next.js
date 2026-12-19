@@ -22,18 +22,21 @@ import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useApp } from "@/context/AppContext";
 import { useSession } from "next-auth/react";
+import ProductSection from "@/app/_components/product/ProductSection";
+import { products } from "@/app/(public)/page";
+import ChangePasswordForm from "@/app/_components/profile/ChangePassword";
+import { useState } from "react";
+import ThemeSwitcher from "@/app/_components/profile/ThemeSwitcher";
+import NotificationPreferences from "@/app/_components/profile/NotificationPreferences";
+import HelpCenter from "@/app/_components/profile/HelpCenter";
+import ContactSupport from "@/app/_components/profile/ContactSupport";
+import TermsAndConditions from "@/app/_components/profile/TermsAndConditions";
+import PrivacyPolicy from "@/app/_components/profile/PrivacyPolicy";
 
 /* ------------------------------------------------------------------ */
 /*                              Types                                  */
 /* ------------------------------------------------------------------ */
 
-type Product = {
-    id: string;
-    name: string;
-    unit: string;
-    price: number;
-    image: string;
-};
 
 type QuickLink = {
     key: string;
@@ -49,128 +52,12 @@ type QuickLink = {
     card: string;
 };
 
-type LinkRow = {
-    key: string;
-    label: string;
-    icon: typeof Bell;
-};
+
 
 /* ------------------------------------------------------------------ */
 /*                               Data                                  */
 /* ------------------------------------------------------------------ */
 
-const user = {
-    name: "Susanta Samanta",
-    firstName: "Susanta",
-    email: "susantasamanta0708@gmail.com",
-    phone: "+91 98765 43210",
-    avatar: "https://picsum.photos/700",
-    banner: "https://picsum.photos/700",
-};
-
-const recentlyViewed: Product[] = [
-    {
-        id: "1",
-        name: "Apple",
-        unit: "1 kg",
-        price: 120,
-        image: "https://picsum.photos/620",
-    },
-    {
-        id: "2",
-        name: "Banana",
-        unit: "1 kg",
-        price: 40,
-        image: "https://picsum.photos/660",
-    },
-    {
-        id: "3",
-        name: "Amul Milk",
-        unit: "1 L",
-        price: 64,
-        image: "https://picsum.photos/700",
-    },
-    {
-        id: "4",
-        name: "Tomato",
-        unit: "1 kg",
-        price: 30,
-        image: "https://picsum.photos/800",
-    },
-    {
-        id: "5",
-        name: "Broccoli",
-        unit: "1 pc",
-        price: 50,
-        image: "https://picsum.photos/500",
-    },
-    {
-        id: "6",
-        name: "Potato",
-        unit: "1 kg",
-        price: 28,
-        image: "https://picsum.photos/300",
-    },
-    {
-        id: "7",
-        name: "Carrot",
-        unit: "1 kg",
-        price: 32,
-        image: "https://picsum.photos/200",
-    },
-];
-
-const suggestions: Product[] = [
-    {
-        id: "1",
-        name: "Daawat Rice",
-        unit: "5 kg",
-        price: 450,
-        image: "https://picsum.photos/600",
-    },
-    {
-        id: "2",
-        name: "Aashirvaad Atta",
-        unit: "5 kg",
-        price: 280,
-        image: "https://picsum.photos/700",
-    },
-    {
-        id: "3",
-        name: "Amul Butter",
-        unit: "500 g",
-        price: 285,
-        image: "https://picsum.photos/250",
-    },
-    {
-        id: "4",
-        name: "Tata Salt",
-        unit: "1 kg",
-        price: 26,
-        image: "https://picsum.photos/500",
-    },
-    {
-        id: "5",
-        name: "Surf Excel",
-        unit: "1 kg",
-        price: 170,
-        image: "https://picsum.photos/400",
-    },
-    {
-        id: "6",
-        name: "Nescafé Classic",
-        unit: "100 g",
-        price: 350,
-        image: "https://picsum.photos/300",
-    },
-    {
-        id: "7",
-        name: "Lay's Classic",
-        unit: "52 g",
-        price: 20,
-        image: "https://picsum.photos/200",
-    },
-];
 
 const quickLinks: QuickLink[] = [
     {
@@ -211,6 +98,14 @@ const quickLinks: QuickLink[] = [
     },
 ];
 
+type row = 'password' | 'notifications' | 'theme' | 'help' | 'contact' | 'terms' | 'privacy' | '';
+
+type LinkRow = {
+    key: row;
+    label: string;
+    icon: typeof Bell;
+};
+
 const accountLinks: LinkRow[] = [
     { key: "notifications", label: "Notification Settings", icon: Bell },
     { key: "password", label: "Change Password", icon: LockKeyhole },
@@ -227,92 +122,6 @@ const supportLinks: LinkRow[] = [
 /* ------------------------------------------------------------------ */
 /*                        Reusable pieces                             */
 /* ------------------------------------------------------------------ */
-
-function ProductCard({ product }: { product: Product }) {
-    return (
-        <div className="group min-w-36.25 rounded-xl border border-gray-100 bg-card p-2.5 transition-all duration-200 hover:border-emerald-200 hover:shadow-sm sm:min-w-0">
-            {/* Image */}
-            <div className="flex h-30 items-center justify-center overflow-hidden rounded-lg bg-card sm:h-31.25">
-                <img
-                    src={product.image}
-                    alt={product.name}
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-            </div>
-
-            {/* Product info */}
-            <div className="mt-2">
-                <h3 className="truncate text-sm font-semibold text-gray-900">
-                    {product.name}
-                </h3>
-
-                <p className="mt-0.5 text-xs text-gray-500">
-                    {product.unit}
-                </p>
-
-                <p className="mt-1 text-sm font-bold text-gray-900">
-                    ₹{product.price}
-                </p>
-
-                {/* Add button */}
-                <button
-                    type="button"
-                    className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
-                >
-                    <ShoppingCart className="h-4 w-4" />
-                    Add
-                </button>
-            </div>
-        </div>
-    );
-}
-
-function ProductSection({
-    title,
-    subtitle,
-    products,
-}: {
-    title: string;
-    subtitle?: string;
-    products: Product[];
-}) {
-    return (
-        <section>
-            {/* Header */}
-            <div className="mb-4 flex items-end justify-between">
-                <div className="min-w-0">
-                    <h2 className="text-lg font-bold tracking-tight text-gray-900 sm:text-xl">
-                        {title}
-                    </h2>
-
-                    {subtitle && (
-                        <p className="mt-0.5 text-xs text-gray-500 sm:text-sm">
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
-
-                <button
-                    type="button"
-                    className="group flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-                >
-                    See All
-                    <ChevronRight
-                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                    />
-                </button>
-            </div>
-
-            {/* Products */}
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide sm:grid sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 sm:overflow-visible">
-                {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-            </div>
-        </section>
-    );
-}
-
 function QuickLinkCard({
     link,
     onClick,
@@ -372,29 +181,44 @@ function QuickLinkCard({
     );
 }
 
-function LinkRow({ row, isLast }: { row: LinkRow; isLast: boolean }) {
+function LinkRow({ row, isLast, isOpenRow, setOpenRow }: { row: LinkRow; isLast: boolean, isOpenRow: boolean, setOpenRow: (row: row) => void }) {
     const Icon = row.icon;
 
     return (
-        <button
-            type="button"
-            className={`group flex w-full items-center gap-4 px-4 py-4 sm:px-5 text-left transition-colors hover:bg-gray-50/70 cursor-pointer  ${isLast ? "" : "border-b border-gray-100"
-                }`}
-        >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50">
-                <Icon className="h-5 w-5 text-gray-800" strokeWidth={2} />
-            </div>
+        <div>
+            <button
+                onClick={() => { isOpenRow? setOpenRow('') :setOpenRow(row.key)}}
+                type="button"
+                className={`group flex w-full items-center gap-4 px-4 py-4 sm:px-5 text-left transition-colors hover:bg-gray-50/70 cursor-pointer  ${isLast ? "" : isOpenRow ? "" : "border-b border-gray-100"
+                    }`}
+            >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50">
+                    <Icon className="h-5 w-5 text-gray-800" strokeWidth={2} />
+                </div>
 
-            <span className="flex-1 text-sm font-medium text-gray-800 sm:text-[15px]">
-                {row.label}
-            </span>
+                <span className="flex-1 text-sm font-medium text-gray-800 sm:text-[15px]">
+                    {row.label}
+                </span>
 
-            <ChevronRight className="h-5 w-5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
-        </button>
+                <ChevronRight className={`h-5 w-5 shrink-0 text-gray-400 transition-transform ${isOpenRow ? 'rotate-270' : 'rotate-90 group-hover:translate-y-0.5'}`} />
+            </button>
+            {
+                isOpenRow &&
+                <div className="border-b border-gray-100 flex items-center justify-start pb-4 sm:pl-10">
+                    {row.key === "notifications" && <NotificationPreferences />}
+                    {row.key === "password" && <ChangePasswordForm />}
+                    {row.key === "theme" && <ThemeSwitcher />}
+                    {row.key === "help" && <HelpCenter />}
+                    {row.key === "contact" && <ContactSupport />}
+                    {row.key === "terms" && <TermsAndConditions />}
+                    {row.key === "privacy" && <PrivacyPolicy />}
+                </div>
+            }
+        </div>
     );
 }
 
-function LinkSection({ rows }: { rows: LinkRow[] }) {
+function LinkSection({ rows, openRow, setOpenRow }: { rows: LinkRow[], openRow: string, setOpenRow: (row: row) => void }) {
     return (
         <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-card">
             {rows.map((row, index) => (
@@ -402,6 +226,8 @@ function LinkSection({ rows }: { rows: LinkRow[] }) {
                     key={row.key}
                     row={row}
                     isLast={index === rows.length - 1}
+                    isOpenRow={openRow === row.key}
+                    setOpenRow={setOpenRow}
                 />
             ))}
         </section>
@@ -412,10 +238,15 @@ function LinkSection({ rows }: { rows: LinkRow[] }) {
 /*                              Page                                   */
 /* ------------------------------------------------------------------ */
 
+
 export default function ProfilePage() {
     const { setIsCartOpen } = useCart();
     const { setLocationOpen } = useApp();
     const { data: session, status } = useSession();
+    const nameArr = session?.user.name?.trim().toUpperCase().split(' ');
+
+    const [openRow, setOpenRow] = useState<row>('');
+
 
     return (
         <div className="w-full h-auto flex items-center justify-center gap-3 flex-wrap pt-5 pb-15 md:py-6">
@@ -425,33 +256,23 @@ export default function ProfilePage() {
                     {/* User Info */}
                     <div className="grid grid-cols-[80px_1fr] gap-4 z-30">
                         {/* Profile Image */}
-                        <div className="relative shrink-0 bg-card rounded-full">
-                            <img
-                                src={user.avatar}
-                                alt={user.name}
-                                className="h-20 w-20 rounded-full object-cover"
-                            />
-
-                            <button
-                                type="button"
-                                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black text-white"
-                            >
-                                <PenLine className="h-3 w-3" />
-                            </button>
+                        <div className="h-20 w-20 rounded-full bg-linear-to-br from-blue-300 to-indigo-400 flex items-center justify-center border-2 border-white shadow-lg ring-2 ring-blue-100">
+                            <span className="text-3xl font-semibold tracking-wider text-white">
+                                {nameArr && (nameArr[0][0] + (nameArr.length > 1 ? nameArr[nameArr.length - 1][0] : ''))}
+                            </span>
                         </div>
-
                         {/* Details */}
                         <div className="truncate">
                             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                                Hi, {user.firstName} 👋
+                                Hi, {nameArr && (nameArr[0][0].toUpperCase()) + (nameArr[0].slice(1).toLowerCase())}👋
                             </h1>
 
                             <p className="mt-1 text-sm text-gray-800 truncate">
-                                {user.email}
+                                {session?.user.email}
                             </p>
 
                             <p className="text-sm text-gray-800">
-                                {user.phone}
+                                {/* {user.phone} */}
                             </p>
                         </div>
 
@@ -465,8 +286,8 @@ export default function ProfilePage() {
 
                             {
                                 status === "loading" ?
-                                    <div className=" w-25 bg-card animate-pulse rounded-md"/>
-                                     :
+                                    <div className=" w-25 bg-card animate-pulse rounded-md" />
+                                    :
                                     session?.user.role === 'ADMIN' ?
                                         <Link
                                             href={'/admin'}
@@ -499,7 +320,7 @@ export default function ProfilePage() {
                     </div>
                 </section>
 
-                {/* Quick links */}
+                Quick links
                 <section className="w-full">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {quickLinks.map((link) => (
@@ -518,25 +339,30 @@ export default function ProfilePage() {
                     </div>
                 </section>
 
-                {/* Recently viewed */}
+
                 <ProductSection
                     title="Recently Viewed"
-                    products={recentlyViewed}
+                    href="/category/collection/breakfast"
+                    products={products}
+                    onQuantityChange={() => { }}
                 />
 
-                {/* Suggestions */}
                 <ProductSection
                     title="Suggestions for You"
-                    subtitle="Based on your recent activity"
-                    products={suggestions}
+                    href="/category/collection/breakfast"
+                    products={products}
+                    onQuantityChange={() => { }}
                 />
 
+
+
+
                 {/* Account settings */}
-                <LinkSection rows={accountLinks} />
+                <LinkSection rows={accountLinks} openRow={openRow} setOpenRow={(row) => setOpenRow(row)} />
 
                 {/* Support & legal */}
                 <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-card">
-                    <LinkSection rows={supportLinks} />
+                    <LinkSection rows={supportLinks} openRow={openRow} setOpenRow={(row) => setOpenRow(row)} />
 
                     {/* Logout */}
                     <div className="p-3 sm:p-4">

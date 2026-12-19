@@ -1,41 +1,12 @@
 "use client"
-import Image from "next/image";
-import { categoryImages } from "../../../assets/category icons/category images";
 import { useEffect, useRef } from "react";
 import { useApp } from "@/context/AppContext";
 import BannerSlider from "../_components/home/BannerSlider";
 import ShopByCategory from "../_components/home/ShopByCategory";
-import ProductCard, { Product } from "../_components/product/ProductCard";
 import ProductSection from "../_components/product/ProductSection";
 
 
-
-
-export default function Home() {
-
-  const lastScroll = useRef(0);
-  const { isScrollDown, setIsScrollDown } = useApp();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const current = window.scrollY;
-
-      if (current > lastScroll.current + 15) {
-        console.log("first")
-        setIsScrollDown(true);
-      } else if (current < lastScroll.current) {
-        setIsScrollDown(false);
-      }
-      lastScroll.current = current;
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-
-  const products = [
+export const products = [
     {
       id: "1",
       name: "Kab's Jackpot Fiery and Crunchy Crisps",
@@ -134,6 +105,33 @@ export default function Home() {
     },
   ];
 
+
+
+export default function Home() {
+
+  const lastScroll = useRef(0);
+  const { isScrollDown, setIsScrollDown } = useApp();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const current = window.scrollY;
+
+      if (current > lastScroll.current + 15) {
+        console.log("first")
+        setIsScrollDown(true);
+      } else if (current < lastScroll.current) {
+        setIsScrollDown(false);
+      }
+      lastScroll.current = current;
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+
+  
   const handleQuantityChange = () => {
     // console.log(product.id, quantity);
 
@@ -153,7 +151,7 @@ export default function Home() {
 
         <ProductSection
           title="Breakfast & Dairy"
-          href="/category/breakfast"
+          href="/category/collection/breakfast"
           products={products}
           onQuantityChange={handleQuantityChange}
         />

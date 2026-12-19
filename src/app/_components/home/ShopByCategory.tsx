@@ -19,7 +19,7 @@ const ShopByCategory = () => {
   return (
     <section className="mx-auto lg:px-2 select-none">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg sm:text-xl font-bold text-green-600 dark:text-white">Shop by Category</h2>
+        <h2 className="text-lg sm:text-2xl font-bold text-gray-700 dark:text-white">Shop by Category</h2>
 
         <Link
           href="/category"

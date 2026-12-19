@@ -14,11 +14,13 @@ export type Product = {
 };
 
 type ProductCardProps = {
+    width: 'auto' | 'fixed'
     product: Product;
     onQuantityChange?: (product: Product, quantity: number) => void;
 };
 
 export default function ProductCard({
+    width,
     product,
     onQuantityChange,
 }: ProductCardProps) {
@@ -41,11 +43,11 @@ export default function ProductCard({
 
     return (
         <div
-            className={`min-w-40 max-w-40 md:min-w-50 md:max-w-50 overflow-hidden rounded-lg border border-gray-100 bg-card shadow-sm transition-shadow hover:shadow-md `}
+            className={`${width === 'fixed' ? 'min-w-40 max-w-40 md:min-w-50 md:max-w-50' : ""} overflow-hidden rounded-lg border border-gray-100 bg-card shadow-sm transition-shadow hover:shadow-md `}
         >
             {/* Product Image */}
             <div
-                className={`relative overflow-hidden px-4`}
+                className={`relative overflow-hidden`} // px-4
             >
                 {/* Discount Ribbon */}
                 {discount > 0 && (
@@ -72,11 +74,11 @@ export default function ProductCard({
             </div>
 
             {/* Product Details */}
-            <div className={"space-y-1 p-2 md:p-4"}>
+            <div className={`space-y-1 p-2 ${width === 'fixed' ? 'md:p-4' : 'md:p-2'}`}>
 
                 {/* Product Name */}
                 <h3
-                    className={`font-medium leading-snug text-gray-900 "line-clamp-2 min-h-10 text-sm`}
+                    className={`font-medium leading-snug text-gray-900 line-clamp-2 min-h-10 text-sm`}
                     title={product.name}
                 >
                     {product.name}
@@ -107,13 +109,13 @@ export default function ProductCard({
                         <button
                             type="button"
                             onClick={() => updateQuantity(1)}
-                            className="h-10 min-w-21 rounded-lg border border-green-700 bg-green-50 px-4 text-sm font-bold text-green-800 transition hover:bg-green-100"
+                            className="h-10 min-w-14 sm:min-w-20 rounded-lg border border-green-700 bg-green-50 dark:bg-green-500/10 px-4 text-sm font-bold text-green-800 dark:text-green-100 transition hover:bg-green-100"
                         >
                             ADD
                         </button>
                     ) : (
                         /* Quantity Selector */
-                        <div className="flex h-10 min-w-21.25 items-center justify-between rounded-lg bg-green-700 px-2 text-white">
+                        <div className="flex h-10 min-w-18 sm:min-w-20 items-center justify-between rounded-lg bg-green-700 px-2 text-white">
                             <button
                                 type="button"
                                 onClick={() =>
