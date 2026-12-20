@@ -9,7 +9,7 @@ import { AxiosError } from 'axios';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import { signIn } from 'next-auth/react';
 
@@ -18,6 +18,7 @@ import { signIn } from 'next-auth/react';
 const page = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const router = useRouter();
 
     const signInSchema = z.object({
@@ -88,11 +89,7 @@ const page = () => {
                                                     field.onChange(e);
                                                 }}
                                             />
-                                            {errorMessage ?
-                                                <p className={`text-[14px] tracking-tight text-red-600`}>
-                                                    {errorMessage}
-                                                </p>
-                                                :
+                                            {
                                                 fieldState.invalid && <FieldError errors={[fieldState.error]} />
                                             }
                                         </Field>
@@ -104,13 +101,31 @@ const page = () => {
                                     render={({ field, fieldState }) => (
                                         <Field data-invalid={fieldState.invalid}>
                                             <FieldLabel htmlFor='password'>Password</FieldLabel>
-                                            <Input {...field} type='password' id='password'
-                                                placeholder='•••••••' aria-invalid={fieldState.invalid}
-                                                onChange={(e) => {
-                                                    setErrorMessage('')
-                                                    field.onChange(e);
-                                                }}
-                                            />
+                                            <div className="relative">
+                                                <Input {...field}
+                                                    type={showPassword ? 'text' : 'password'}
+                                                    id='password'
+                                                    placeholder='•••••••'
+                                                    aria-invalid={fieldState.invalid}
+                                                    className="pr-11"
+                                                    onChange={(e) => {
+                                                        setErrorMessage('')
+                                                        field.onChange(e);
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowPassword((prev) => !prev)}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                                >
+                                                    {showPassword ? (
+                                                        <EyeOff className="h-4 w-4" />
+                                                    ) : (
+                                                        <Eye className="h-4 w-4" />
+                                                    )}
+                                                </button>
+                                            </div>
 
                                             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
 
@@ -122,11 +137,16 @@ const page = () => {
                         <Field>
                             <Button
                                 type='submit'
-                                className={`my-6 w-full py-5 disabled:bg-slate-500 disabled:cursor-not-allowed dark:"bg-white" cursor-pointer`}
+                                className={`mt-6 mb-3 w-full py-5 disabled:bg-slate-500 disabled:cursor-not-allowed dark:"bg-white" cursor-pointer`}
                                 disabled={isSubmitting}
                             >
                                 {isSubmitting && <Loader2 className='animate-spin' />}Login
                             </Button>
+                            {errorMessage &&
+                                <p className={`text-[14px] tracking-tight text-red-600 mb-4 border-l-2 border-red-300 py-1 px-2 rounded-md bg-red-500/10`}>
+                                    {errorMessage}
+                                </p>
+                            }
                         </Field>
 
                         <p className='text-center text-sm'>Don't have account

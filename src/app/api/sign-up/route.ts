@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         }
 
 
-        console.log("Verification Code : ", verificationOtp);
+        // console.log("Verification Code : ", verificationOtp);
 
         const res = await sendEmail(email,
             "Verify your email",
@@ -81,13 +81,13 @@ export async function POST(request: Request) {
 
 
         if (!res) {
-            return Response.json({ success: false, message: "Failed to send verification email" }, { status: 500 });
+            return Response.json({ success: false, message: "Failed to send verification email." }, { status: 500 });
         }
 
 
 
         return Response.json(
-            { success: true, message: "Registration successful verification mail send" },
+            { success: true, message: "Registration successful! A verification email has been sent to your email address." },
             { status: 201 }
         );
 

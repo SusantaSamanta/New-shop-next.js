@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import {
     ShoppingBasket,
     Mail,
@@ -11,6 +12,8 @@ import {
     FaXTwitter,
     FaYoutube,
 } from "react-icons/fa6";
+
+import favIcon from '../../../assets/App logo4.png'
 
 const footerLinks = {
     shop: [
@@ -44,12 +47,12 @@ export default function Footer() {
                     {/* Brand */}
                     <div className="space-y-4">
                         <Link href="/" className="inline-flex items-center gap-2">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                                <ShoppingBasket className="h-6 w-6" />
+                            <div className="flex h-10 items-center justify-center rounded-xl ">
+                                <Image src={favIcon} alt="NextShop logo" className="w-40" />
                             </div>
-                            <span className="text-2xl font-bold tracking-tight">
+                            {/* <span className="text-2xl font-bold tracking-tight">
                                 Next<span className="text-emerald-600">Shop</span>
-                            </span>
+                            </span> */}
                         </Link>
 
                         <p className="max-w-xs text-sm leading-6 text-muted-foreground">

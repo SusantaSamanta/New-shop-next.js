@@ -24,10 +24,10 @@ export const authOptions: NextAuthOptions = {
                     }); 
 
                     if (!user) { // if we not find input email in db 
-                        throw new Error("No user found with this email");
+                        throw new Error("The email or password you entered is incorrect. Please try again.");
                     }
                     if (!user.isEmailVerified) { // if email find but email not verify 
-                        throw new Error("Please verify your email");
+                        throw new Error("The email or password you entered is incorrect. Please try again.");
                     }
 
                     // const isPasswordMatch = await bcrypt.compare(credential.password, user.password);
@@ -35,7 +35,7 @@ export const authOptions: NextAuthOptions = {
                     if (isPasswordMatch) { // if password match 
                         return user; // this return to authOptions
                     } else {
-                        throw new Error("Incorrect email email or password");
+                        throw new Error("The email or password you entered is incorrect. Please try again.");
                     }
 
                 } catch (error: any) {

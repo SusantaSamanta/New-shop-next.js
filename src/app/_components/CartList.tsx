@@ -89,7 +89,7 @@ const CartList = () => {
             {/* Drawer */}
             <SheetContent
                 side="right"
-                className="w-full md:min-w-120 p-0  [&>button]:hidden"
+                className="w-full md:min-w-180 p-0  [&>button]:hidden"
             >
                 {/* Header */}
                 <SheetHeader className="bg-green-700 px-4 py-2">

@@ -9,16 +9,17 @@ import axios, { AxiosError } from 'axios';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useRouter } from "next/navigation";
 
 
 /// route : 3000/sign-in
 const page = () => {
-    const [username, SetUsername] = useState('');
-    // const debounced = useDebounceCallback(SetUsername, 2000); /// for using debounceCallback setUsername get it's value after 2sc. Using debounced('value'). on every change in debounced setUsername get it's value in 2sc delay
+
     const [errorMessage, setErrorMessage] = useState('');
+    const [emailErrorMessage, setEmailErrorMessage] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const router = useRouter();
 
 
@@ -49,14 +50,17 @@ const page = () => {
             const res = await axios.post('/api/sign-up', data);
             if (res.data.success) {
                 toast.success(res.data.message);
-                // router.replace(`/verify/${data.email}`);
+                router.replace(`/verify/${encodeURIComponent(data.email)}`);
             }
             // console.log(res.data)
         } catch (error) {
             const apiError: any = error as AxiosError;
             console.log("User name checking error", apiError.response?.data.message ?? "error");
-            setErrorMessage(apiError.response?.data.message ?? "Something unexpected error")
-            // toast.error(apiError.response?.data.message ?? "error");
+            if (apiError.response.data.message === "An user in this email already exist.") {
+                setEmailErrorMessage(apiError.response.data.message);
+            } else {
+                setErrorMessage(apiError.response?.data.message ?? "Something unexpected error")
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -81,6 +85,10 @@ const page = () => {
                                             <Input {...field} id='name'
                                                 placeholder='Susanta Samanta'
                                                 aria-invalid={fieldState.invalid}
+                                                onChange={(e) => {
+                                                    setErrorMessage('');
+                                                    field.onChange(e);
+                                                }}
                                             />
 
                                             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -98,13 +106,14 @@ const page = () => {
                                                 placeholder='susanta@gmail.com'
                                                 aria-invalid={fieldState.invalid}
                                                 onChange={(e) => {
-                                                    setErrorMessage('')
+                                                    setEmailErrorMessage('');
+                                                    setErrorMessage('');
                                                     field.onChange(e);
                                                 }}
                                             />
-                                            {errorMessage ?
+                                            {emailErrorMessage ?
                                                 <p className={`text-[14px] tracking-tight text-red-600`}>
-                                                    {errorMessage}
+                                                    {emailErrorMessage}
                                                 </p>
                                                 :
                                                 fieldState.invalid && <FieldError errors={[fieldState.error]} />
@@ -118,11 +127,30 @@ const page = () => {
                                     render={({ field, fieldState }) => (
                                         <Field data-invalid={fieldState.invalid}>
                                             <FieldLabel htmlFor='password'>Password</FieldLabel>
-                                            <Input {...field} id='password'
-                                                type='password'
-                                                placeholder='•••••••'
-                                                aria-invalid={fieldState.invalid}
-                                            />
+                                            <div className="relative">
+                                                <Input {...field} id='password'
+                                                    type={showPassword ? 'text' : 'password'}
+                                                    placeholder='•••••••'
+                                                    aria-invalid={fieldState.invalid}
+                                                    className="pr-11"
+                                                    onChange={(e) => {
+                                                        setErrorMessage('');
+                                                        field.onChange(e);
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowPassword((prev) => !prev)}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                                >
+                                                    {showPassword ? (
+                                                        <EyeOff className="h-4 w-4" />
+                                                    ) : (
+                                                        <Eye className="h-4 w-4" />
+                                                    )}
+                                                </button>
+                                            </div>
 
                                             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
 
@@ -134,9 +162,15 @@ const page = () => {
                         <Field>
                             <Button type='submit'
                                 disabled={isSubmitting}
-                                className={`my-6 w-full py-5 disabled:bg-slate-500 disabled:cursor-not-allowed cursor-pointer`}>
+                                className={`mt-6 mb-3 w-full py-5 disabled:bg-slate-500 disabled:cursor-not-allowed cursor-pointer`}>
                                 {isSubmitting && <Loader2 className='animate-spin' />}Sign up
                             </Button>
+
+                            {errorMessage &&
+                                <p className={`text-[14px] tracking-tight text-red-600 mb-4 border-l-2 border-red-300 py-1 px-2 rounded-md bg-red-500/10`}>
+                                    {errorMessage}
+                                </p>
+                            }
                         </Field>
 
                         <p className='text-center text-sm'>Already have account
