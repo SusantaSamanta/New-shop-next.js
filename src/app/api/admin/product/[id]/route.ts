@@ -55,7 +55,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             )
         }
         const prisma = new PrismaClient();
-        const product = await prisma.products.findUnique({
+        const product = await prisma.masterProduct.findUnique({
             where: {
                 id
             }
@@ -108,7 +108,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
         const prisma = new PrismaClient();
 
-        const product = await prisma.products.findUnique({
+        const product = await prisma.masterProduct.findUnique({
             where: {
                 id
             }
@@ -197,7 +197,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
         /// Check that name already exist or not ?
         if (nameText && nameText !== product.name) {
-            const existingName = await prisma.products.findFirst({
+            const existingName = await prisma.masterProduct.findFirst({
                 where: { name: nameText, NOT: { id } },
             });
             if (existingName) {
@@ -210,7 +210,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
         /// Check that slug already exist or not ?
         if (slugText && slugText !== product.slug) {
-            const existingSlug = await prisma.products.findFirst({
+            const existingSlug = await prisma.masterProduct.findFirst({
                 where: { slug: slugText, NOT: { id } },
             });
             if (existingSlug) {
@@ -221,7 +221,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
             }
         }
 
-        const updatedProduct = await prisma.products.update({
+        const updatedProduct = await prisma.masterProduct.update({
             where: { id },
             data: {
                 ...(nameText !== null && { name: nameText }),
@@ -279,7 +279,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
         const prisma = new PrismaClient();
 
-        const product = await prisma.products.findUnique({
+        const product = await prisma.masterProduct.findUnique({
             where: {
                 id
             }
@@ -287,7 +287,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
         if (!product) return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
 
-        await prisma.products.delete({
+        await prisma.masterProduct.delete({
             where: { id }
         });
 

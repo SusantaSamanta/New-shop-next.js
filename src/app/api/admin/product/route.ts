@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
         const prisma = new PrismaClient();
 
         // Check duplicate name
-        const existingName = await prisma.products.findUnique({
+        const existingName = await prisma.masterProduct.findUnique({
             where: {
                 name: nameText,
             },
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Check duplicate slug
-        const existingSlug = await prisma.products.findUnique({
+        const existingSlug = await prisma.masterProduct.findUnique({
             where: {
                 slug: slugText,
             },
@@ -154,7 +154,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const product = await prisma.products.create({
+        const product = await prisma.masterProduct.create({
             data: {
                 name: nameText,
                 slug: slugText,
@@ -220,7 +220,7 @@ export async function GET(request: NextRequest) {
         const prisma = new PrismaClient()
 
         const [products, total] = await Promise.all([
-            prisma.products.findMany({
+            prisma.masterProduct.findMany({
                 where,
                 orderBy: {
                     createdAt: "desc",
@@ -228,7 +228,7 @@ export async function GET(request: NextRequest) {
                 skip: (page - 1) * limit,
                 take: limit,
             }),
-            prisma.products.count({ where }),
+            prisma.masterProduct.count({ where }),
         ]);
 
         return NextResponse.json(

@@ -5,17 +5,9 @@ import { requireUser } from "@/lib/auth/requireUser";
 import { PrismaClient } from "@prisma/client";
 import { AddressLabel } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { getStoreServiceability } from "@/services/storeService";
 
 const VALID_LABELS: AddressLabel[] = ["HOME", "WORK", "OTHER"];
-
-
-// Re-check serviceability on the server
-const dealer = {
-    id: "dealer_dummy_001",
-    latitude: 22.595857570530875,
-    longitude: 88.40670347213745,
-    serviceRadiusKm: 5,
-};
 
 export async function POST(request: NextRequest) {
     try {
@@ -70,36 +62,28 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const earthRadiusKm = 6371;
+        const prisma = new PrismaClient();
 
-        const dLatitude = ((dealer.latitude - latitude) * Math.PI) / 180;
+        const { nearestStore, serviceableStore } = await getStoreServiceability(
+            prisma,
+            latitude,
+            longitude
+        );
 
-        const dLongitude = ((dealer.longitude - longitude) * Math.PI) / 180;
-
-        const a =
-            Math.sin(dLatitude / 2) ** 2 +
-            Math.cos((latitude * Math.PI) / 180) *
-            Math.cos((dealer.latitude * Math.PI) / 180) *
-            Math.sin(dLongitude / 2) ** 2;
-
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-        const distanceKm = earthRadiusKm * c;
-
-        if (distanceKm > dealer.serviceRadiusKm) {
+        if (!serviceableStore) {
             return NextResponse.json(
                 {
                     success: false,
                     message: "FreshNext is not available at this location.",
-                    distanceKm: Number(distanceKm.toFixed(2)),
+                    distanceKm: nearestStore
+                        ? Number(nearestStore.distanceKm.toFixed(2))
+                        : null,
                 },
                 { status: 400 }
             );
         }
 
         const finalLabel = VALID_LABELS.includes(label) ? label : "HOME";
-
-        const prisma = new PrismaClient();
 
         // Check duplicate address for this user
         const existingAddress = await prisma.address.findFirst({
@@ -145,7 +129,7 @@ export async function POST(request: NextRequest) {
                 },
                 data: {
                     defaultAddressId: address.id,
-                    dealerId: dealer.id,
+                    dealerId: serviceableStore.id,
                     isServiceAvailable: true,
                 },
             });

@@ -1,34 +1,6 @@
+import { PrismaClient } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
-
-const DUMMY_DEALER = {
-    id: "dealer_dummy_001",
-    latitude: 22.595857570530875,
-    longitude: 88.40670347213745,
-    serviceRadiusKm: 5,
-};
-
-
-function calculateDistance(
-    latitude1: number,
-    longitude1: number,
-    latitude2: number,
-    longitude2: number
-) {
-    const earthRadiusKm = 6371;
-
-    const dLatitude = ((latitude2 - latitude1) * Math.PI) / 180;
-    const dLongitude = ((longitude2 - longitude1) * Math.PI) / 180;
-
-    const a =
-        Math.sin(dLatitude / 2) ** 2 +
-        Math.cos((latitude1 * Math.PI) / 180) *
-        Math.cos((latitude2 * Math.PI) / 180) *
-        Math.sin(dLongitude / 2) ** 2;
-
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    return earthRadiusKm * c;
-}
+import { getStoreServiceability } from "@/services/storeService";
 
 async function wait() {
   return new Promise((resolve) => {
@@ -55,21 +27,21 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const distance = calculateDistance(
+        const prisma = new PrismaClient();
+        const { nearestStore, serviceableStore } = await getStoreServiceability(
+            prisma,
             latitude,
-            longitude,
-            DUMMY_DEALER.latitude,
-            DUMMY_DEALER.longitude
+            longitude
         );
 
-        const isAvailable = distance <= DUMMY_DEALER.serviceRadiusKm;
-
-        if (!isAvailable) {
+        if (!serviceableStore) {
             return NextResponse.json({
                 success: true,
                 available: false,
                 dealerId: null,
-                distanceKm: Number(distance.toFixed(2)),
+                distanceKm: nearestStore
+                    ? Number(nearestStore.distanceKm.toFixed(2))
+                    : null,
                 message: "Sorry, FreshNext is not available at this location.",
             });
         }
@@ -77,8 +49,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
             success: true,
             available: true,
-            dealerId: DUMMY_DEALER.id,
-            distanceKm: Number(distance.toFixed(2)),
+            dealerId: serviceableStore.id,
+            distanceKm: Number(serviceableStore.distanceKm.toFixed(2)),
             message: "FreshNext is available at this location.",
         });
     } catch (error) {

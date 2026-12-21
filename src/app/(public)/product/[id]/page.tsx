@@ -57,7 +57,7 @@ export default function ProductDetailsPage() {
             <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 lg:px-8">
 
                 {/* Breadcrumb */}
-                <div className="hidden mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+                {/* <div className="hidden mb-6 flex items-center gap-2 text-sm text-muted-foreground">
                     <Link href="/" className="hover:text-primary">
                         Home
                     </Link>
@@ -67,7 +67,7 @@ export default function ProductDetailsPage() {
                     </Link>
                     <span>/</span>
                     <span className="text-foreground">{product.name}</span>
-                </div>
+                </div> */}
 
                 {/* Back button */}
                 <Link

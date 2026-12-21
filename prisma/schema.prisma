@@ -25,7 +25,7 @@
     GOOGLE
   }
 
-  model users {
+  model Users {
     id String @id @default(cuid())
 
     // Personal Information
@@ -55,13 +55,14 @@
     updateAt DateTime @default(now()) @updatedAt
 
     // Relations
-    addresses address[]
+    addresses Address[]
     managedStore Store? @relation("StoreManager")
+    @@map("users")
   }
 
 
   ///////////////////////////// 📋  Category Schemas 📋 ///////////////////////////////////
-  model categories {
+  model Categories {
     id          String   @id @default(cuid())
     name        String   @unique
     slug        String   @unique
@@ -74,11 +75,12 @@
 
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt
+    @@map("categories")
   }
 
 
   /////////////////////////////  📋  Product Schemas  📋 ///////////////////////////////////
-  model products {
+  model MasterProduct {
     id          String   @id @default(cuid())
     name        String   @unique
     slug        String   @unique
@@ -112,6 +114,41 @@
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+
+    storeProducts StoreProduct[]
+
+    @@map("master_product")
+  }
+
+
+  model StoreProduct {
+    id String @id @default(cuid())
+
+    storeId        String
+    masterProductId String
+
+    // Store-specific pricing
+    sellingPrice Decimal @db.Decimal(10, 2)
+    isActive     Boolean @default(true)
+
+    // Inventory
+    stock         Int @default(0)
+    reservedStock Int @default(0)
+    lowStockLimit Int @default(5)
+
+
+    // Timestamps
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    masterProduct MasterProduct @relation(fields: [masterProductId], references: [id], onDelete: Cascade)
+    store         Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+    @@unique([storeId, masterProductId])
+    @@index([storeId])
+    @@index([masterProductId])
+    @@map("store_product")
   }
 
 
@@ -124,7 +161,7 @@ enum AddressLabel {
   OTHER
 }
 
-model address {
+model Address {
   id          String   @id @default(cuid())
 
   userId      String
@@ -147,7 +184,8 @@ model address {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user        users     @relation(fields: [userId], references: [id])
+  user        Users     @relation(fields: [userId], references: [id])
+  @@map("address")
 }
 
 
@@ -161,7 +199,7 @@ model Store {
 
   // Store Manager
   managerId   String? @unique
-  manager     users?   @relation("StoreManager", fields: [managerId], references: [id], onDelete: SetNull)
+  manager     Users?  @relation("StoreManager", fields: [managerId], references: [id], onDelete: SetNull)
 
   // Contact Information
   email       String?
@@ -186,11 +224,12 @@ model Store {
   updatedAt   DateTime @updatedAt
 
   // Relations
-  // products    StoreProduct[]
+  storeProducts    StoreProduct[]
   // orders      Order[]
 
   @@index([managerId])
   @@index([isActive])
   @@index([latitude, longitude])
+  @@map("store")
 }
 

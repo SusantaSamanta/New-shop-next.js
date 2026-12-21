@@ -21,10 +21,10 @@ export async function GET(request: NextRequest) {
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
         const [total, active, inactive, recentlyAdded] = await Promise.all([
-            prisma.products.count(),
-            prisma.products.count({ where: { isActive: true } }),
-            prisma.products.count({ where: { isActive: false } }),
-            prisma.products.count({
+            prisma.masterProduct.count(),
+            prisma.masterProduct.count({ where: { isActive: true } }),
+            prisma.masterProduct.count({ where: { isActive: false } }),
+            prisma.masterProduct.count({
                 where: {
                     createdAt: { gte: thirtyDaysAgo },
                 },
