@@ -76,7 +76,6 @@ export default function LocationPicker({
                                     <AddressForm
                                         selectedLocation={selectedLocation}
                                         editAddress={editLocation}
-                                        dealerId={"dealerId"!}
                                         onClose={() => { onOpenChange(false); setIsServicesAvailable(false); setSelectedLocation(null) }}
                                     />
                                 </>
@@ -125,7 +124,6 @@ export default function LocationPicker({
                                     <AddressForm
                                         selectedLocation={selectedLocation}
                                         editAddress={editLocation}
-                                        dealerId={"dealerId"!}
                                         onClose={() => { onOpenChange(false); setIsServicesAvailable(false); setSelectedLocation(null) }}
                                     />
                                 </>

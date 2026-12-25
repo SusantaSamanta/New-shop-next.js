@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth/requireUser";
 import { PrismaClient } from "@prisma/client";
 import { AddressLabel } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { getStoreServiceability } from "@/services/storeService";
 
 const VALID_LABELS: AddressLabel[] = ["HOME", "WORK", "OTHER"];
 
@@ -104,6 +105,12 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
             );
         }
 
+        const { serviceableStore } = await getStoreServiceability(
+            prisma,
+            existingAddress.latitude,
+            existingAddress.longitude
+        );
+
         const address = await prisma.address.update({
             where: { id: addressId },
             data: {
@@ -112,6 +119,8 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
                 street: street.trim(),
                 landmark: landmark?.trim() || null,
                 pincode: pincode.trim(),
+                dealerId: serviceableStore?.id ?? null,
+                isServiceAvailable: Boolean(serviceableStore),
             },
         });
 

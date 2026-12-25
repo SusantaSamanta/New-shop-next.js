@@ -2,13 +2,13 @@ import { PrismaClient } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { getStoreServiceability } from "@/services/storeService";
 
-async function wait() {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 2000);
-  });
-}
+// async function wait() {
+//   return new Promise((resolve) => {
+//     setTimeout(resolve, 2000);
+//   });
+// }
 export async function POST(request: NextRequest) {
-    await wait()
+    // await wait()
     try {
         const body = await request.json();
 

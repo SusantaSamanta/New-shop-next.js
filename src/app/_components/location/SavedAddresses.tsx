@@ -29,11 +29,8 @@ export type SavedAddress = {
     latitude: number;
     longitude: number;
     apiAddress: string;
-    user: {
-        dealerId: string | null;
-        defaultAddressId: string | null;
-        isServiceAvailable: boolean;
-    } | null;
+    dealerId: string | null;
+    isServiceAvailable: boolean;
     createdAt: string;
 };
 

@@ -1,18 +1,51 @@
-/*
-  Warnings:
+-- CreateEnum
+CREATE TYPE "public"."Role" AS ENUM ('CUSTOMER', 'STORE_MANAGER', 'ADMIN');
 
-  - You are about to drop the `MasterProduct` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Store` table. If the table is not empty, all the data it contains will be lost.
+-- CreateEnum
+CREATE TYPE "public"."Gender" AS ENUM ('MALE', 'FEMALE', 'OTHER');
 
-*/
--- DropForeignKey
-ALTER TABLE "public"."Store" DROP CONSTRAINT "Store_managerId_fkey";
+-- CreateEnum
+CREATE TYPE "public"."AuthProvider" AS ENUM ('CREDENTIALS', 'GOOGLE');
 
--- DropTable
-DROP TABLE "public"."MasterProduct";
+-- CreateEnum
+CREATE TYPE "public"."AddressLabel" AS ENUM ('HOME', 'WORK', 'OTHER');
 
--- DropTable
-DROP TABLE "public"."Store";
+-- CreateTable
+CREATE TABLE "public"."users" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "phone" TEXT,
+    "password" TEXT,
+    "gender" "public"."Gender",
+    "age" TEXT,
+    "role" "public"."Role" NOT NULL DEFAULT 'CUSTOMER',
+    "verificationOtp" TEXT NOT NULL DEFAULT '',
+    "verifyCodeExpire" TEXT NOT NULL,
+    "isEmailVerified" BOOLEAN NOT NULL DEFAULT false,
+    "defaultAddressId" TEXT,
+    "emailNotification" BOOLEAN NOT NULL DEFAULT true,
+    "pushNotification" BOOLEAN NOT NULL DEFAULT true,
+    "createAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updateAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."categories" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "description" TEXT,
+    "image" TEXT,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "categories_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "public"."master_product" (
@@ -61,6 +94,29 @@ CREATE TABLE "public"."store_product" (
 );
 
 -- CreateTable
+CREATE TABLE "public"."address" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "dealerId" TEXT,
+    "isServiceAvailable" BOOLEAN NOT NULL DEFAULT false,
+    "label" "public"."AddressLabel" NOT NULL,
+    "house" TEXT,
+    "street" TEXT,
+    "landmark" TEXT,
+    "city" TEXT NOT NULL,
+    "state" TEXT NOT NULL,
+    "country" TEXT NOT NULL,
+    "pincode" TEXT NOT NULL,
+    "latitude" DOUBLE PRECISION NOT NULL,
+    "longitude" DOUBLE PRECISION NOT NULL,
+    "apiAddress" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "address_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "public"."store" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -84,6 +140,18 @@ CREATE TABLE "public"."store" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "users_email_key" ON "public"."users"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_phone_key" ON "public"."users"("phone");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "categories_name_key" ON "public"."categories"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "categories_slug_key" ON "public"."categories"("slug");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "master_product_name_key" ON "public"."master_product"("name");
 
 -- CreateIndex
@@ -97,6 +165,9 @@ CREATE INDEX "store_product_masterProductId_idx" ON "public"."store_product"("ma
 
 -- CreateIndex
 CREATE UNIQUE INDEX "store_product_storeId_masterProductId_key" ON "public"."store_product"("storeId", "masterProductId");
+
+-- CreateIndex
+CREATE INDEX "address_dealerId_idx" ON "public"."address"("dealerId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "store_slug_key" ON "public"."store"("slug");
@@ -118,6 +189,12 @@ ALTER TABLE "public"."store_product" ADD CONSTRAINT "store_product_masterProduct
 
 -- AddForeignKey
 ALTER TABLE "public"."store_product" ADD CONSTRAINT "store_product_storeId_fkey" FOREIGN KEY ("storeId") REFERENCES "public"."store"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."address" ADD CONSTRAINT "address_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."address" ADD CONSTRAINT "address_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "public"."store"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "public"."store" ADD CONSTRAINT "store_managerId_fkey" FOREIGN KEY ("managerId") REFERENCES "public"."users"("id") ON DELETE SET NULL ON UPDATE CASCADE;

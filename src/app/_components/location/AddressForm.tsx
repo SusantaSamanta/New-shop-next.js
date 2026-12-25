@@ -38,7 +38,6 @@ type AddressFormProps = {
         longitude: number;
     } | null;
     editAddress: EditAddressType | null;
-    dealerId: string;
     onClose: () => void;
 };
 
@@ -58,7 +57,6 @@ type FormSchema = z.infer<typeof addressSchema>;
 export default function AddressForm({
     selectedLocation,
     editAddress,
-    dealerId,
     onClose,
 }: AddressFormProps) {
 
@@ -153,7 +151,6 @@ export default function AddressForm({
                 longitude: selectedLocation.longitude,
                 label: data.label,
                 apiAddress: selectedLocation.address,
-                dealerId,
             });
 
             console.log("Save address response:", response.data);

@@ -44,8 +44,6 @@
 
     // Delivery Information
     defaultAddressId   String?
-    dealerId            String?
-    isServiceAvailable  Boolean @default(false)
 
     // Notification Preference
     emailNotification Boolean @default(true)
@@ -165,6 +163,8 @@ model Address {
   id          String   @id @default(cuid())
 
   userId      String
+  dealerId            String?
+  isServiceAvailable  Boolean @default(false)
 
   label       AddressLabel   // HOME, WORK, OTHER
 
@@ -185,6 +185,9 @@ model Address {
   updatedAt   DateTime @updatedAt
 
   user        Users     @relation(fields: [userId], references: [id])
+  dealer      Store?    @relation(fields: [dealerId], references: [id], onDelete: SetNull)
+
+  @@index([dealerId])
   @@map("address")
 }
 
@@ -225,6 +228,7 @@ model Store {
 
   // Relations
   storeProducts    StoreProduct[]
+  addresses        Address[]
   // orders      Order[]
 
   @@index([managerId])

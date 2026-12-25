@@ -120,23 +120,22 @@ export async function POST(request: NextRequest) {
                     latitude,
                     longitude,
                     apiAddress: apiAddress?.trim() || "",
-                },
-            });
-
-            const user = await tx.users.update({
-                where: {
-                    id: userId,
-                },
-                data: {
-                    defaultAddressId: address.id,
                     dealerId: serviceableStore.id,
                     isServiceAvailable: true,
                 },
             });
 
+            await tx.users.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    defaultAddressId: address.id,
+                },
+            });
+
             return {
                 address,
-                user,
             };
         });
 
@@ -185,15 +184,6 @@ export async function GET(request: NextRequest) {
         const [addresses, user] = await Promise.all([
             prisma.address.findMany({
                 where: { userId },
-                include: {
-                    user: {
-                        select: {
-                            dealerId: true,
-                            defaultAddressId: true,
-                            isServiceAvailable: true,
-                        },
-                    },
-                },
                 orderBy: { createdAt: "desc" },
             }),
             prisma.users.findUnique({

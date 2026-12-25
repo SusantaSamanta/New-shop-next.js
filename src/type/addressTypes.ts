@@ -20,6 +20,7 @@ export type UserDefaultAddressType = {
     latitude: number;
     longitude: number;
     isServiceAvailable: boolean;
+    dealerId?: string | null,
     pincode: string;
     house: string;
     street: string;

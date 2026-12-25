@@ -21,7 +21,6 @@ export async function getUserDefaultAddress() {
             where: { id: userId },
             select: {
                 defaultAddressId: true,
-                isServiceAvailable: true,
             },
         });
 
@@ -53,7 +52,8 @@ export async function getUserDefaultAddress() {
             apiAddress: address.apiAddress,
             latitude: address.latitude,
             longitude: address.longitude,
-            isServiceAvailable: user.isServiceAvailable,
+            isServiceAvailable: address.isServiceAvailable,
+            dealerId: address.dealerId,
             pincode: address.pincode,
             house: address.house ?? "",
             street: address.street ?? "",
