@@ -26,7 +26,15 @@ export default function ProductPagination({
     const from = total === 0 ? 0 : (page - 1) * limit + 1;
     const to = Math.min(page * limit, total);
 
-    const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, page - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+
+    const pages = Array.from(
+        { length: Math.max(0, endPage - startPage + 1) },
+        (_, i) => startPage + i
+    );
 
     return (
         <div className="flex flex-col gap-4 rounded-2xl border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">

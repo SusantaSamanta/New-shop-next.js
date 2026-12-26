@@ -1,10 +1,14 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import ProductForm from "@/app/_components/admin/product/ProductForm";
 
 export default function AddProductPage() {
+    const router = useRouter();
+
     return (
         <div className="space-y-4 pb-4">
             {/* Header */}
@@ -13,13 +17,11 @@ export default function AddProductPage() {
                 <div>
                     <div className="flex items-center gap-3">
                         <Button
-                            asChild
                             variant="outline"
                             size="icon"
+                            onClick={() => router.back()}
                         >
-                            <Link href="/admin/products">
-                                <ArrowLeft className="h-4 w-4" />
-                            </Link>
+                            <ArrowLeft className="h-4 w-4" />
                         </Button>
 
                         <div>

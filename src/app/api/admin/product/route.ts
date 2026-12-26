@@ -208,13 +208,41 @@ export async function GET(request: NextRequest) {
 
         const searchParams = request.nextUrl.searchParams;
 
-        const page = Math.max(parseInt(searchParams.get("page") || "1") || 1, 1);
-        const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "10") || 10, 1), 100);
+        const page = Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1);
+        const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "10", 10) || 10, 1), 100);
         const status = searchParams.get("status"); // "active" | "inactive"
+        const q = searchParams.get("q")?.trim();
+        const category = searchParams.get("category")?.trim();
+        const sort = searchParams.get("sort")?.trim() || "latest";
+
+        const orderBy =
+            sort === "name_asc"
+                ? { name: "asc" as const }
+                : sort === "name_desc"
+                  ? { name: "desc" as const }
+                  : sort === "price_low"
+                    ? { sellingPrice: "asc" as const }
+                    : sort === "price_high"
+                      ? { sellingPrice: "desc" as const }
+                      : sort === "popular"
+                        ? { totalSold: "desc" as const }
+                        : sort === "oldest"
+                          ? { createdAt: "asc" as const }
+                          : { createdAt: "desc" as const };
 
         const where = {
             ...(status === "active" && { isActive: true }),
             ...(status === "inactive" && { isActive: false }),
+            ...(q
+                ? {
+                      OR: [
+                          { name: { contains: q, mode: "insensitive" as const } },
+                          { slug: { contains: q, mode: "insensitive" as const } },
+                          { categories: { has: q } },
+                      ],
+                  }
+                : {}),
+            ...(category && category !== "all" ? { categories: { has: category } } : {}),
         };
 
         const prisma = new PrismaClient()
@@ -222,9 +250,7 @@ export async function GET(request: NextRequest) {
         const [products, total] = await Promise.all([
             prisma.masterProduct.findMany({
                 where,
-                orderBy: {
-                    createdAt: "desc",
-                },
+                orderBy,
                 skip: (page - 1) * limit,
                 take: limit,
             }),

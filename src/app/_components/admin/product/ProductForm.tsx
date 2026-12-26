@@ -234,13 +234,7 @@ export default function ProductForm() {
                     payload
                 );
             toast.success(response.data.message);
-            if (id) {
-                router.push("/admin/products");
-            } else {
-                form.reset();
-                setSelectedCategories([]);
-                setSelectedSubcategories([]);
-            }
+            router.back();
         } catch (error) {
             const err = error as { response?: { data?: { message?: string } } };
             const message =

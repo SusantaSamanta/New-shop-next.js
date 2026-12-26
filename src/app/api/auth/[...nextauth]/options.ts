@@ -20,7 +20,12 @@ export const authOptions: NextAuthOptions = {
                     const user = await prisma.users.findUnique({
                         where: {
                             email: credential.identifier   // this credential (nextAuth) give input email from frontend
-                        }
+                        },
+                        include: {
+                            managedStore: {
+                                select: { id: true },
+                            },
+                        },
                     }); 
 
                     if (!user) { // if we not find input email in db 
@@ -33,7 +38,10 @@ export const authOptions: NextAuthOptions = {
                     // const isPasswordMatch = await bcrypt.compare(credential.password, user.password);
                     const isPasswordMatch = await credential.password === user.password;
                     if (isPasswordMatch) { // if password match 
-                        return user; // this return to authOptions
+                        return {
+                            ...user,
+                            storeId: user.managedStore?.id ?? null,
+                        }; // this return to authOptions
                     } else {
                         throw new Error("The email or password you entered is incorrect. Please try again.");
                     }
@@ -54,6 +62,7 @@ export const authOptions: NextAuthOptions = {
                 token.username = user.username;
                 token.isEmailVerified = user.isEmailVerified;
                 token.role = user.role;
+                token.storeId = (user as any).storeId ?? null;
             }
             return token;
         },
@@ -63,6 +72,7 @@ export const authOptions: NextAuthOptions = {
                 session.user.username = token.username as string;
                 session.user.isEmailVerified = token.isEmailVerified as boolean;
                 session.user.role = token.role as string;
+                session.user.storeId = (token.storeId as string | null | undefined) ?? null;
             }
             return session;
         }

@@ -31,6 +31,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -81,27 +88,75 @@ export default function ProductTable() {
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
   type Status = "all" | "active" | "inactive"
-  const [limit] = useState(5);
+  const getParam = (key: string) => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get(key);
+  };
+
+  const [limit, setLimit] = useState(() => {
+    const v = parseInt(getParam("limit") || "10", 10);
+    return [10, 20, 50].includes(v) ? v : 10;
+  });
   const [page, setPage] = useState(() => {
-    if (typeof window === "undefined") return 1;
-    const urlPage = parseInt(new URLSearchParams(window.location.search).get("page") || "1");
+    const urlPage = parseInt(getParam("page") || "1", 10);
     return Number.isNaN(urlPage) || urlPage < 1 ? 1 : urlPage;
   });
   const [currentStatus, setCurrentStatus] = useState<Status>(() => {
-    if (typeof window === "undefined") return "all";
-    const urlStatus = new URLSearchParams(window.location.search).get("status");
+    const urlStatus = getParam("status");
     return urlStatus === "active" || urlStatus === "inactive" ? (urlStatus as Status) : "all";
   });
+  const [q, setQ] = useState(() => getParam("q") || "");
+  const [searchInput, setSearchInput] = useState(() => getParam("q") || "");
+  const [category, setCategory] = useState(() => getParam("category") || "all");
+  const [sort, setSort] = useState(() => getParam("sort") || "latest");
   const [loadPagination, setLoadPagination] = useState(true);
   const [pagination, setPagination] = useState<Pagination | null>(null);
 
+  const buildParams = (next: {
+    page?: number;
+    status?: Status;
+    limit?: number;
+    q?: string;
+    category?: string;
+    sort?: string;
+  }) => {
+    const p = next.page ?? page;
+    const s = next.status ?? currentStatus;
+    const l = next.limit ?? limit;
+    const queryText = next.q ?? q;
+    const c = next.category ?? category;
+    const so = next.sort ?? sort;
+    const params = new URLSearchParams();
+    if (p > 1) params.set("page", String(p));
+    if (s !== "all") params.set("status", s);
+    if (l !== 10) params.set("limit", String(l));
+    if (queryText.trim()) params.set("q", queryText.trim());
+    if (c && c !== "all") params.set("category", c);
+    if (so && so !== "latest") params.set("sort", so);
+    return params.toString();
+  };
+
+  const replaceParams = (query: string) => {
+    router.replace(query ? `?${query}` : "?", { scroll: false });
+  };
+
+  // Debounce search input into q + URL
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      if (trimmed === q) return;
+      setQ(trimmed);
+      setPage(1);
+      setLoadPagination(true);
+      replaceParams(buildParams({ page: 1, q: trimmed }));
+    }, 400);
+    return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
-    const params = new URLSearchParams();
-    if (newPage > 1) params.set("page", String(newPage));
-    if (currentStatus !== "all") params.set("status", currentStatus);
-    const query = params.toString();
-    router.replace(query ? `?${query}` : "?", { scroll: false });
+    replaceParams(buildParams({ page: newPage }));
   };
 
   const handleStatusChange = (status: Status) => {
@@ -109,8 +164,44 @@ export default function ProductTable() {
     setCurrentStatus(status);
     setLoadPagination(true);
     setPage(1);
+    replaceParams(buildParams({ page: 1, status }));
+  };
+
+  const handleCategoryChange = (value: string) => {
+    if (isLoading) return;
+    setCategory(value);
+    setLoadPagination(true);
+    setPage(1);
+    replaceParams(buildParams({ page: 1, category: value }));
+  };
+
+  const handleSortChange = (value: string) => {
+    if (isLoading) return;
+    setSort(value);
+    setLoadPagination(true);
+    setPage(1);
+    replaceParams(buildParams({ page: 1, sort: value }));
+  };
+
+  const handleLimitChange = (value: string) => {
+    const nextLimit = parseInt(value, 10);
+    if (Number.isNaN(nextLimit)) return;
+    setLoadPagination(true);
+    setLimit(nextLimit);
+    setPage(1);
+    replaceParams(buildParams({ page: 1, limit: nextLimit }));
+  };
+
+  const handleClear = () => {
+    setSearchInput("");
+    setQ("");
+    setCurrentStatus("all");
+    setCategory("all");
+    setSort("latest");
+    setPage(1);
+    setLoadPagination(true);
     const params = new URLSearchParams();
-    if (status !== "all") params.set("status", status);
+    if (limit !== 10) params.set("limit", String(limit));
     const query = params.toString();
     router.replace(query ? `?${query}` : "?", { scroll: false });
   };
@@ -119,7 +210,14 @@ export default function ProductTable() {
     setIsLoading(true)
     try {
       const response = await axios.get("/api/admin/product", {
-        params: { page, limit, status: currentStatus },
+        params: {
+          page,
+          limit,
+          status: currentStatus,
+          q: q.trim() || undefined,
+          category: category !== "all" ? category : undefined,
+          sort: sort !== "latest" ? sort : undefined,
+        },
       });
       setProducts(response.data?.products ?? []);
       setPagination(response.data?.pagination ?? null);
@@ -129,7 +227,7 @@ export default function ProductTable() {
       toast.error(err.response?.data?.message || "Failed to load products.");
     } finally {
       setIsLoading(false);
-      setLoadPagination(false); // only first time page load this run 
+      setLoadPagination(false);
     }
   };
 
@@ -138,7 +236,8 @@ export default function ProductTable() {
       fetchProducts();
     }, 0);
     return () => clearTimeout(timeout);
-  }, [page, limit, currentStatus]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, limit, currentStatus, q, category, sort]);
 
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
@@ -166,11 +265,34 @@ export default function ProductTable() {
 
       {/* Search and filter */}
       <ProductFilters
+        q={searchInput}
         status={currentStatus}
+        category={category}
+        sort={sort}
         blockChange={isLoading}
-        handleStatusChange={handleStatusChange}
-        refetch={fetchProducts}
+        onSearchChange={setSearchInput}
+        onStatusChange={handleStatusChange}
+        onCategoryChange={handleCategoryChange}
+        onSortChange={handleSortChange}
+        onRefresh={fetchProducts}
+        onClear={handleClear}
       />
+
+      <div className="flex items-center justify-end">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Rows per page</span>
+          <Select value={String(limit)} onValueChange={handleLimitChange}>
+            <SelectTrigger className="h-9 w-20">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" sideOffset={4}>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
 
       {
         isLoading ? <ProductTableSkeleton row={limit} loadPagination={loadPagination} /> :

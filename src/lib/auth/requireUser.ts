@@ -13,6 +13,7 @@ type RequireUserResult =
               id?: string;
               role?: string;
               email?: string;
+              storeId?: string | null;
           };
       };
 
@@ -32,7 +33,11 @@ export async function requireUser(
         };
     }
 
-    const sessionToken = token as typeof token & { id?: string; role?: string };
+    const sessionToken = token as typeof token & {
+        id?: string;
+        role?: string;
+        storeId?: string | null;
+    };
 
     return {
         success: true,
@@ -40,6 +45,7 @@ export async function requireUser(
             id: sessionToken.id,
             role: sessionToken.role,
             email: sessionToken.email ?? undefined,
+            storeId: sessionToken.storeId ?? null,
         },
     };
 }

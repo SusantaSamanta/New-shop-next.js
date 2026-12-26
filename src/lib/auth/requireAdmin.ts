@@ -19,7 +19,7 @@ export async function requireAdmin(req: NextRequest) {
         return {
             success: false,
             status: 403,
-            message: "Forbidden",
+            message: "You don't have permission to perform this action.",
         };
     }
 

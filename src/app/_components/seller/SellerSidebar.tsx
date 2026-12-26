@@ -52,7 +52,7 @@ const menuItems = [
     children: [
       {
         title: "Master Products",
-        href: "/seller/master/products",
+        href: "/seller/master-products",
       },
       {
         title: "Store Products",

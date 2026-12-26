@@ -7,6 +7,7 @@ declare module 'next-auth' {
         username: string;
         isEmailVerified: boolean;
         role: string;
+        storeId: string | null;
     }
 
     interface Session {
@@ -15,14 +16,17 @@ declare module 'next-auth' {
             username: string;
             isEmailVerified: boolean;
             role: string;
+            storeId: string | null;
         } & DefaultSession['user'] 
     }
 }
 
 declare module 'next-auth/jwt' {
     interface JWT {
-        _id?: string;
-        username: string;
-        isEmailVerified: boolean;
+        id?: string;
+        username?: string;
+        isEmailVerified?: boolean;
+        role?: string;
+        storeId?: string | null;
     }
 }

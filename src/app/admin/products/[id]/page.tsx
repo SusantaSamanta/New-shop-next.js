@@ -85,7 +85,7 @@ export default function ProductDetailsPage() {
                 </p>
 
                 <Button asChild variant="outline" className="mt-2">
-                    <Link href="/admin/products">
+                    <Link href="..">
                         Back to Products
                     </Link>
                 </Button>
@@ -104,7 +104,7 @@ export default function ProductDetailsPage() {
                         variant="outline"
                         size="icon"
                     >
-                        <Link href="/admin/products">
+                        <Link href="..">
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>

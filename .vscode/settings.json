@@ -2,5 +2,12 @@
     "cSpell.words": [
         "SENDMAILADMINPASSWORD",
         "SENDMAILURL"
+    ],
+    "python-envs.pythonProjects": [
+        {
+            "path": "src/app/seller/products",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
     ]
 }
