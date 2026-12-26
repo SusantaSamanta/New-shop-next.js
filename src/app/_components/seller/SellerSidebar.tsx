@@ -58,75 +58,23 @@ const menuItems = [
         title: "Store Products",
         href: "/seller/products",
       },
-      // {
-      //   title: "Add Product",
-      //   href: "/admin/products/add",
-      //   icon: Plus,
-      // },
     ],
   },
-  // {
-  //   title: "Categories",
-  //   href: "/admin/categories",
-  //   icon: FolderTree,
-  //   children: [
-  //     {
-  //       title: "All Categories",
-  //       href: "/admin/categories",
-  //     },
-  //     {
-  //       title: "Add Categories",
-  //       href: "/admin/categories/add",
-  //       icon: Plus,
-  //     },
-  //   ],
-  // },
-  // {
-  //   title: "Brands",
-  //   href: "/admin/brands",
-  //   icon: BadgePercent,
-  // },
-  // {
-  //   title: "Stores",
-  //   href: "/admin/stores",
-  //   icon: FolderTree,
-  //   children: [
-  //     {
-  //       title: "All Stores",
-  //       href: "/admin/stores",
-  //     },
-  //     {
-  //       title: "Add Store",
-  //       href: "/admin/stores/add",
-  //       icon: Plus,
-  //     },
-  //   ],
-  // },
   {
     title: "Inventory",
-    href: "/admin/inventory",
+    href: "/seller/inventory",
     icon: Boxes,
   },
   {
     title: "Orders",
-    href: "/admin/orders",
+    href: "/seller/orders",
     icon: ShoppingCart,
   },
   {
     title: "Customers",
-    href: "/admin/customers",
+    href: "/seller/customers",
     icon: Users,
   },
-  // {
-  //   title: "Coupons",
-  //   href: "/admin/coupons",
-  //   icon: TicketPercent,
-  // },
-  // {
-  //   title: "Banners",
-  //   href: "/admin/banners",
-  //   icon: ImageIcon,
-  // },
   {
     title: "Analytics",
     href: "/admin/analytics",
