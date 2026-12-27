@@ -99,7 +99,7 @@ function ProductCarouselContent({
     return (
         <>
             <div onWheel={handleWheel}>
-                <CarouselContent className="-ml-2 gap-4 px-2 py-2">
+                <CarouselContent className="-ml-1 gap-4 px-2 py-2">
                     {products.map((product) => (
                         <CarouselItem
                             key={product.id}

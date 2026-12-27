@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useRouter } from "next/navigation";
 
 const product = {
     id: "1",
@@ -41,6 +42,7 @@ const product = {
 };
 
 export default function ProductDetailsPage() {
+    const router = useRouter();
     const [quantity, setQuantity] = useState(1);
     const [cartQuantity, setCartQuantity] = useState(0);
 
@@ -70,13 +72,13 @@ export default function ProductDetailsPage() {
                 </div> */}
 
                 {/* Back button */}
-                <Link
-                    href="/products"
+                <div
+                    onClick={() => router.back()}
                     className="mb-5 inline-flex items-center gap-2 text-sm font-medium hover:text-primary"
                 >
-                    <ArrowLeft size={16} />
+                    <ArrowLeft size={16} className="mt-0.5" />
                     Back to products
-                </Link>
+                </div>
 
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-[1fr_2fr] lg:gap-12">
 
@@ -93,7 +95,7 @@ export default function ProductDetailsPage() {
                                 // fill
                                 // priority
                                 className="object-contain p-"
-                                // sizes="(max-width: 824px) 100vw, 5vw"
+                            // sizes="(max-width: 824px) 100vw, 5vw"
                             />
                         </div>
                     </div>
@@ -147,8 +149,8 @@ export default function ProductDetailsPage() {
                         <div className="mt-5 flex items-center gap-2 text-sm">
                             {product.stock > 0 ? (
                                 <>
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                                    <span className="font-medium text-emerald-600">
+                                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                    <span className="font-medium text-green-600">
                                         In Stock
                                     </span>
                                     <span className="text-muted-foreground">
@@ -156,7 +158,7 @@ export default function ProductDetailsPage() {
                                     </span>
                                 </>
                             ) : (
-                                <span className="font-medium text-destructive">
+                                <span className="font-medium text-red-600">
                                     Out of Stock
                                 </span>
                             )}

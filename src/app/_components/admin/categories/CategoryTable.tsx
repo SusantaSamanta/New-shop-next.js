@@ -9,20 +9,11 @@ import {
     Pencil,
     Trash2,
     FolderTree,
-    MoreHorizontal,
     Loader2,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import CategoryPagination from "./CategoryPagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import CategoryFilters from "./CategoryFilters";
@@ -66,41 +57,68 @@ export default function CategoryTable() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [deletingId, setDeletingId] = useState<string | null>(null);
-    const [deletedIds, setDeletedIds] = useState<string[]>([]);
+    const getParam = (key: string) => {
+        if (typeof window === "undefined") return null;
+        return new URLSearchParams(window.location.search).get(key);
+    };
+    const [q, setQ] = useState(() => getParam("q") || "");
+    const [searchInput, setSearchInput] = useState(() => getParam("q") || "");
+    const [sort, setSort] = useState(() => getParam("sort") || "newest");
     const [currentStatus, setCurrentStatus] = useState<Status>(() => {
-        if (typeof window === "undefined") return "all";
-        const urlStatus = new URLSearchParams(window.location.search).get("status");
+        const urlStatus = getParam("status");
         return urlStatus === "active" || urlStatus === "inactive" ? (urlStatus as Status) : "all";
     });
 
     const [loadPagination, setLoadPagination] = useState(true);
 
     const [page, setPage] = useState(() => {
-        if (typeof window === "undefined") return 1;
-        const urlPage = parseInt(new URLSearchParams(window.location.search).get("page") || "1");
+        const urlPage = parseInt(getParam("page") || "1", 10);
         return Number.isNaN(urlPage) || urlPage < 1 ? 1 : urlPage;
     });
     const [limit] = useState(5);
     const [pagination, setPagination] = useState<Pagination | null>(null);
 
+    const buildParams = (next: {
+        page?: number;
+        status?: Status;
+        q?: string;
+        sort?: string;
+    }) => {
+        const nextPage = next.page ?? page;
+        const nextStatus = next.status ?? currentStatus;
+        const nextQ = next.q ?? q;
+        const nextSort = next.sort ?? sort;
+        const params = new URLSearchParams();
+        if (nextPage > 1) params.set("page", String(nextPage));
+        if (nextStatus !== "all") params.set("status", nextStatus);
+        if (nextQ.trim()) params.set("q", nextQ.trim());
+        if (nextSort !== "newest") params.set("sort", nextSort);
+        return params.toString();
+    };
+
+    const replaceParams = (query: string) => {
+        router.replace(query ? `?${query}` : "?", { scroll: false });
+    };
+
     const handlePageChange = (newPage: number) => {
         setPage(newPage);
-        const params = new URLSearchParams();
-        if (newPage > 1) params.set("page", String(newPage));
-        if (currentStatus !== "all") params.set("status", currentStatus);
-        const query = params.toString();
-        router.replace(query ? `?${query}` : "?", { scroll: false });
+        replaceParams(buildParams({ page: newPage }));
     };
 
     const fetchCategories = async () => {
         setIsLoading(true)
         try {
             const response = await axios.get("/api/admin/categories", {
-                params: { page, limit, status: currentStatus },
+                params: {
+                    page,
+                    limit,
+                    status: currentStatus,
+                    q: q.trim() || undefined,
+                    sort: sort !== "newest" ? sort : undefined,
+                },
             });
             setCategories(response.data?.categories ?? []);
             setPagination(response.data?.pagination ?? null);
-            setDeletedIds([]);
         } catch (error) {
             const err = error as { response?: { data?: { message?: string } } };
             toast.error(err.response?.data?.message || "Failed to load categories.");
@@ -115,7 +133,20 @@ export default function CategoryTable() {
             fetchCategories();
         }, 0);
         return () => clearTimeout(timeout);
-    }, [page, limit, currentStatus]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [page, limit, currentStatus, q, sort]);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            if (searchInput.trim() === q.trim()) return;
+            setQ(searchInput.trim());
+            setLoadPagination(true);
+            setPage(1);
+            replaceParams(buildParams({ page: 1, q: searchInput }));
+        }, 400);
+        return () => clearTimeout(timeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchInput, q, currentStatus, sort]);
 
     const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
 
@@ -126,8 +157,9 @@ export default function CategoryTable() {
         try {
             const response = await axios.delete(`/api/admin/categories/${categoryToDelete.id}`);
             toast.success(response.data.message);
-            setDeletedIds((prev) => [...prev, categoryToDelete.id]);
             setCategoryToDelete(null);
+            setLoadPagination(true);
+            await fetchCategories();
         } catch (error) {
             const err = error as { response?: { data?: { message?: string } } };
             toast.error(err.response?.data?.message || "Something went wrong.");
@@ -139,14 +171,29 @@ export default function CategoryTable() {
 
     const handleStatusChange = (status: Status) => {
         if (isLoading) return;
-        setCurrentStatus(status)
+        setCurrentStatus(status);
         setLoadPagination(true);
         setPage(1);
-        const params = new URLSearchParams();
-        if (status !== "all") params.set("status", status);
-        const query = params.toString();
-        router.replace(query ? `?${query}` : "?", { scroll: false });
-    }
+        replaceParams(buildParams({ page: 1, status }));
+    };
+
+    const handleSortChange = (value: string) => {
+        if (isLoading) return;
+        setSort(value);
+        setLoadPagination(true);
+        setPage(1);
+        replaceParams(buildParams({ page: 1, sort: value }));
+    };
+
+    const handleClear = () => {
+        setSearchInput("");
+        setQ("");
+        setCurrentStatus("all");
+        setSort("newest");
+        setPage(1);
+        setLoadPagination(true);
+        replaceParams("");
+    };
 
 
     return (
@@ -155,7 +202,17 @@ export default function CategoryTable() {
             
     
             {/* Search and filter */}
-            <CategoryFilters status={currentStatus} blockChange={isLoading} handleStatusChange={handleStatusChange} refetch={fetchCategories}/>
+            <CategoryFilters
+                q={searchInput}
+                status={currentStatus}
+                sort={sort}
+                blockChange={isLoading}
+                onSearchChange={setSearchInput}
+                handleStatusChange={handleStatusChange}
+                onSortChange={handleSortChange}
+                onClear={handleClear}
+                refetch={fetchCategories}
+            />
 
             {
                 isLoading ? <CategoryTableSkeleton row={limit} loadPagination={loadPagination} /> :
@@ -178,7 +235,7 @@ export default function CategoryTable() {
 
                                         <th className="px-6 py-2 font-semibold">Created</th>
 
-                                        <th className="px-6 py-2 font-semibold">Actions</th>
+                                        <th className="px-6 py-2 font-semibold"><span className="ml-10">Actions</span></th>
                                     </tr>
                                 </thead>
 
@@ -193,11 +250,7 @@ export default function CategoryTable() {
                                         categories.map((category) => (
                                             <tr
                                                 key={category.id}
-                                                className={`border-b last:border-0 hover:bg-muted/40 ${
-                                                    deletedIds.includes(category.id)
-                                                        ? "pointer-events-none opacity-20"
-                                                        : ""
-                                                }`}
+                                                className="border-b last:border-0 hover:bg-muted/40"
                                             >
                                                 <td className="px-6 py-3">
                                                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
@@ -246,39 +299,39 @@ export default function CategoryTable() {
                                                     })}
                                                 </td>
 
-                                                <td className="px-6 py-3">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                disabled={deletedIds.includes(category.id)}
-                                                            >
-                                                                <MoreHorizontal className="h-4 w-4" />
-                                                            </Button>
-                                                        </DropdownMenuTrigger>
-
-                                                        <DropdownMenuContent align="end">
-                                                            <DropdownMenuItem asChild>
-                                                                <Link
-                                                                    href={`/admin/categories/edit/${category.id}`}
-                                                                >
-                                                                    <Pencil className="mr-2 h-4 w-4" />
-                                                                    Edit
-                                                                </Link>
-                                                            </DropdownMenuItem>
-
-                                                            <DropdownMenuSeparator />
-
-                                                            <DropdownMenuItem
-                                                                className="text-red-600 focus:text-red-600"
-                                                                onSelect={() => setCategoryToDelete(category)}
-                                                            >
-                                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                                Delete
-                                                            </DropdownMenuItem>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
+                                                <td className="px-6 py-3 text-right">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <Button
+                                                            asChild
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className={
+                                                                deletingId === category.id
+                                                                    ? "pointer-events-none opacity-50"
+                                                                    : undefined
+                                                            }
+                                                        >
+                                                            <Link href={`/admin/categories/edit/${category.id}`}>
+                                                                <Pencil className="h-4 w-4" />
+                                                                Edit
+                                                            </Link>
+                                                        </Button>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40"
+                                                            onClick={() => setCategoryToDelete(category)}
+                                                            disabled={deletingId === category.id}
+                                                            title="Delete category"
+                                                            aria-label={`Delete ${category.name}`}
+                                                        >
+                                                            {deletingId === category.id ? (
+                                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                            ) : (
+                                                                <Trash2 className="h-4 w-4" />
+                                                            )}
+                                                        </Button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))

@@ -3,9 +3,11 @@
 import StoreForm from "@/app/_components/admin/store/StoreForm";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 
 export default function AddStorePage() {
+    const router = useRouter();
     return (
         <div className="space-y-4 pb-4">
 
@@ -15,13 +17,12 @@ export default function AddStorePage() {
                 <div>
                     <div className="flex items-center gap-3">
                         <Button
-                            asChild
                             variant="outline"
                             size="icon"
+                            onClick={() => router.back()}
+                            className="p-2"
                         >
-                            <Link href="/admin/stores">
-                                <ArrowLeft className="h-4 w-4" />
-                            </Link>
+                            <ArrowLeft className="h-4 w-4" />
                         </Button>
 
                         <div>

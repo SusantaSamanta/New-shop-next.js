@@ -21,6 +21,7 @@ const Header = () => {
 
     const { data: session, status } = useSession();
     const pathname = usePathname();
+    const nameArr = session?.user.name?.trim().toUpperCase().split(' ');
 
     return (
         <header className={`shadow-sm  ${pathname.includes('/category') ? "fixed -top-16" : "sticky top-0"} md:top-0 w-full z-50  bg-background/90 backdrop-blur-md border-b-[0.5px] transition-all duration-300`}>
@@ -62,9 +63,22 @@ const Header = () => {
 
                     <ThemeChangeBtn />
                     <CartList />
-                    <Link href={'/profile'}>
-                        <UserCircle />
-                    </Link>
+                    {status === "unauthenticated" || status === "loading" ?
+                        <UserCircle size={25}/>
+                        :
+                        <Link href={'/profile'}>
+                            <div className="border-2 rounded-full border-green-600">
+                                <div className="border-2 rounded-full border-transparent">
+                                    <div className="h-7 w-7 flex items-center justify-center rounded-full cursor-pointer bg-green-600">
+                                        <div className="text-sm text-white">
+                                            {nameArr && (nameArr[0][0] + (nameArr.length > 1 ? nameArr[nameArr.length - 1][0] : ''))}
+                                            {/* {nameArr && (nameArr[0][0])} */}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </Link>
+                    }
                     {status === "loading" &&
                         <Loader2 className="animate-spin" />
                     }
@@ -102,7 +116,7 @@ const Header = () => {
                             signOut();
                             toast.success("Logout successful...");
                         }}
-                        className="hidden sm:block"
+                            className="hidden sm:block"
                         >Logout</Button>
                         :
                         <Button><Link href={"/sign-in"}>Login</Link></Button>
@@ -124,6 +138,7 @@ import { useEffect, useState } from "react";
 import LocationPicker from "./location/LocationPicker";
 import { useApp } from "@/context/AppContext";
 import { getUserDefaultAddress } from "@/services/addressService";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 
 function CategoryDropdown() {
@@ -226,7 +241,7 @@ function SetLocation({ userId }: { userId: string | undefined }) {
                             :
                             <p className="truncate text-xs font-semibold text-gray-900">
                                 {/* Susanta, Durgapurssssdssssssssssss */}
-                                {userDefaultAddress?.apiAddress? userDefaultAddress?.apiAddress : "Select location"}
+                                {userDefaultAddress?.apiAddress ? userDefaultAddress?.apiAddress : "Select location"}
                             </p>
                         }
 

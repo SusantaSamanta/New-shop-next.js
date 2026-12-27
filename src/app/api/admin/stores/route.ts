@@ -190,10 +190,32 @@ export async function GET(request: NextRequest) {
         const page = Math.max(parseInt(searchParams.get("page") || "1") || 1, 1);
         const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "10") || 10, 1), 100);
         const status = searchParams.get("status"); // "active" | "inactive"
+        const q = searchParams.get("q")?.trim();
+        const sort = searchParams.get("sort")?.trim() || "latest";
+
+        const orderBy =
+            sort === "oldest"
+                ? { createdAt: "asc" as const }
+                : sort === "name-asc"
+                  ? { name: "asc" as const }
+                  : sort === "name-desc"
+                    ? { name: "desc" as const }
+                    : { createdAt: "desc" as const };
 
         const where = {
             ...(status === "active" && { isActive: true }),
             ...(status === "inactive" && { isActive: false }),
+            ...(q
+                ? {
+                      OR: [
+                          { name: { contains: q, mode: "insensitive" as const } },
+                          { slug: { contains: q, mode: "insensitive" as const } },
+                          { city: { contains: q, mode: "insensitive" as const } },
+                          { address: { contains: q, mode: "insensitive" as const } },
+                          { pincode: { contains: q, mode: "insensitive" as const } },
+                      ],
+                  }
+                : {}),
         };
 
         const prisma = new PrismaClient()
@@ -201,9 +223,7 @@ export async function GET(request: NextRequest) {
         const [stores, total] = await Promise.all([
             prisma.store.findMany({
                 where,
-                orderBy: {
-                    createdAt: "desc",
-                },
+                orderBy,
                 skip: (page - 1) * limit,
                 take: limit,
                 include: {

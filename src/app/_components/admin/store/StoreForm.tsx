@@ -129,8 +129,9 @@ export default function StoreForm() {
                 : await axios.post("/api/admin/stores", payload);
 
             toast.success(response.data.message);
+            router.back();
             if (id) {
-                router.push("/admin/stores");
+                // router.push("/admin/stores");
             } else {
                 router.push("/admin/stores");
                 form.reset();

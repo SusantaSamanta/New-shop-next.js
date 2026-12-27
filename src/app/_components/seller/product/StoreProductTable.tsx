@@ -14,10 +14,22 @@ import {
     Plus,
     RotateCcw,
     Search,
+    Trash2,
     X,
 } from "lucide-react";
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { StockStatusBadge } from "@/components/ui/stock-status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -95,6 +107,8 @@ export default function StoreProductTable() {
     const [originals, setOriginals] = useState<Record<string, Draft>>({});
     const [savingId, setSavingId] = useState<string | null>(null);
     const [togglingId, setTogglingId] = useState<string | null>(null);
+    const [productToDelete, setProductToDelete] = useState<StoreProduct | null>(null);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
 
     useEffect(() => {
         setSearchInput(q);
@@ -315,14 +329,30 @@ export default function StoreProductTable() {
         }
     };
 
+    const handleDelete = async () => {
+        if (!productToDelete) return;
+        setDeletingId(productToDelete.id);
+        try {
+            const res = await axios.delete(`/api/seller/products/${productToDelete.id}`);
+            toast.success(res.data?.message || "Store product deleted.");
+            setProductToDelete(null);
+            setEditingIds((prev) => {
+                const next = new Set(prev);
+                next.delete(productToDelete.id);
+                return next;
+            });
+            setLoadPagination(true);
+            await fetchProducts();
+        } catch (error) {
+            const err = error as { response?: { data?: { message?: string } } };
+            toast.error(err.response?.data?.message || "Failed to delete product.");
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     const hasFilters =
         q.trim() !== "" || category !== "all" || sort !== "latest" || status !== "all" || stockFilter !== "all";
-
-    const stockBadge = (p: StoreProduct) => {
-        if (p.stock <= 0) return <Badge variant="destructive">Out of stock</Badge>;
-        if (p.stock <= p.lowStockLimit) return <Badge variant="secondary">Low stock</Badge>;
-        return <Badge variant="outline">In stock</Badge>;
-    };
 
     return (
         <div className="gap-4 flex flex-col">
@@ -487,7 +517,9 @@ export default function StoreProductTable() {
                                                             )}
                                                         </div>
                                                         <div>
-                                                            <p className="font-medium">{product.name}</p>
+                                                            <Link href={`/seller/products/${product.id}`} className="font-medium hover:underline">
+                                                                {product.name}
+                                                            </Link>
                                                             <p className="text-xs text-muted-foreground">{product.weight} {product.unit} · {product.shelfLife}</p>
                                                         </div>
                                                     </div>
@@ -525,7 +557,9 @@ export default function StoreProductTable() {
                                                         <span>{product.lowStockLimit}</span>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">{stockBadge(product)}</td>
+                                                <td className="px-6 py-4">
+                                                    <StockStatusBadge stock={product.stock} lowStockLimit={product.lowStockLimit} />
+                                                </td>
                                                 <td className="px-6 py-4">
                                                     <button
                                                         type="button"
@@ -553,10 +587,27 @@ export default function StoreProductTable() {
                                                             </Button>
                                                         </div>
                                                     ) : (
-                                                        <Button variant="outline" size="sm" onClick={() => startEdit(product)} disabled={toggling}>
-                                                            <Pencil className="h-4 w-4" />
-                                                            Edit
-                                                        </Button>
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            <Button variant="outline" size="sm" onClick={() => startEdit(product)} disabled={toggling || deletingId === product.id}>
+                                                                <Pencil className="h-4 w-4" />
+                                                                Edit
+                                                            </Button>
+                                                            <Button
+                                                                variant="outline"
+                                                                size="icon"
+                                                                className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40"
+                                                                onClick={() => setProductToDelete(product)}
+                                                                disabled={toggling || deletingId === product.id}
+                                                                title="Delete product"
+                                                                aria-label={`Delete ${product.name}`}
+                                                            >
+                                                                {deletingId === product.id ? (
+                                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                                ) : (
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                )}
+                                                            </Button>
+                                                        </div>
                                                     )}
                                                 </td>
                                             </tr>
@@ -580,6 +631,43 @@ export default function StoreProductTable() {
                     onPageChange={handlePageChange}
                 />
             )}
+
+            {/* Delete confirmation dialog */}
+            <AlertDialog
+                open={!!productToDelete}
+                onOpenChange={(open) => {
+                    if (!open) setProductToDelete(null);
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Store Product</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Are you sure you want to remove{" "}
+                            <span className="font-semibold text-foreground">
+                                &quot;{productToDelete?.name}&quot;
+                            </span>{" "}
+                            from your store? This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={!!deletingId}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500"
+                            disabled={!!deletingId}
+                            onClick={(event) => {
+                                event.preventDefault();
+                                handleDelete();
+                            }}
+                        >
+                            {deletingId && <Loader2 className="h-4 w-4 animate-spin" />}
+                            Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

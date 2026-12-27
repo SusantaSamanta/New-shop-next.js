@@ -187,7 +187,7 @@ function LinkRow({ row, isLast, isOpenRow, setOpenRow }: { row: LinkRow; isLast:
     return (
         <div>
             <button
-                onClick={() => { isOpenRow? setOpenRow('') :setOpenRow(row.key)}}
+                onClick={() => { isOpenRow ? setOpenRow('') : setOpenRow(row.key) }}
                 type="button"
                 className={`group flex w-full items-center gap-4 px-4 py-4 sm:px-5 text-left transition-colors hover:bg-gray-50/70 cursor-pointer  ${isLast ? "" : isOpenRow ? "" : "border-b border-gray-100"
                     }`}
@@ -276,7 +276,7 @@ export default function ProfilePage() {
                             </p>
                         </div>
 
-                        <div className="w-65 md:col-start-2 flex gap-3 ">
+                        <div className="w-75 md:col-start-2 flex gap-3 ">
                             <button
                                 type="button"
                                 className="flex gap-1 rounded-md border border-green-600 px-5 py-2 text-sm font-medium text-green-700 transition bg-card hover:bg-gray-50"
@@ -286,22 +286,30 @@ export default function ProfilePage() {
 
                             {
                                 status === "loading" ?
-                                    <div className=" w-25 bg-card animate-pulse rounded-md" />
+                                    <div className=" w-35 bg-card animate-pulse rounded-md" />
                                     :
                                     session?.user.role === 'ADMIN' ?
                                         <Link
                                             href={'/admin'}
                                             className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
                                         >
-                                            Dashboard
+                                            Admin Dashboard
                                         </Link>
                                         :
-                                        <button
-                                            type="button"
-                                            className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
-                                        >
-                                            Help Center
-                                        </button>
+                                        session?.user.role === 'STORE_MANAGER' ?
+                                            <Link
+                                                href={'/seller'}
+                                                className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
+                                            >
+                                                Seller Dashboard
+                                            </Link>
+                                            :
+                                            <button
+                                                type="button"
+                                                className="rounded-md border px-5 py-2 text-sm font-medium text-gray-700 transition bg-card hover:bg-gray-50"
+                                            >
+                                                Help Center
+                                            </button>
 
                             }
                         </div>

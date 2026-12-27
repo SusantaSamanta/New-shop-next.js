@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Package,
   FolderTree,
-  Store,
   Boxes,
   ShoppingCart,
   Users,
@@ -24,7 +23,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -155,7 +153,7 @@ export default function AdminSidebar() {
       {/* Navigation */}
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Platform</SidebarGroupLabel>
+          {/* <SidebarGroupLabel>Platform</SidebarGroupLabel> */}
 
           <SidebarMenu>
             {menuItems.map((item) => {

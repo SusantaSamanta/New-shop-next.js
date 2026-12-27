@@ -261,7 +261,7 @@ export default function SellerDashboard() {
                                 className="flex items-center justify-between rounded-xl border p-3"
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-lg bg-orange-100 p-2 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400">
+                                    <div className="rounded-lg bg-yellow-100 p-2 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
                                         <AlertTriangle size={18} />
                                     </div>
 
@@ -270,7 +270,7 @@ export default function SellerDashboard() {
                                     </p>
                                 </div>
 
-                                <span className="text-sm font-semibold text-orange-600">
+                                <span className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
                                     {product.stock} {product.unit} left
                                 </span>
                             </div>

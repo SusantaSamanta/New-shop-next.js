@@ -2,24 +2,14 @@
 
 import Link from "next/link";
 import {
-  Eye,
   Pencil,
   Trash2,
-  MoreHorizontal,
   Loader2,
   Package,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,7 +75,6 @@ export default function ProductTable() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
   type Status = "all" | "active" | "inactive"
   const getParam = (key: string) => {
@@ -221,7 +210,6 @@ export default function ProductTable() {
       });
       setProducts(response.data?.products ?? []);
       setPagination(response.data?.pagination ?? null);
-      setDeletedIds([]);
     } catch (error) {
       const err = error as { response?: { data?: { message?: string } } };
       toast.error(err.response?.data?.message || "Failed to load products.");
@@ -248,8 +236,9 @@ export default function ProductTable() {
     try {
       const response = await axios.delete(`/api/admin/product/${productToDelete.id}`);
       toast.success(response.data.message);
-      setDeletedIds((prev) => [...prev, productToDelete.id]);
       setProductToDelete(null);
+      setLoadPagination(true);
+      await fetchProducts();
     } catch (error) {
       const err = error as { response?: { data?: { message?: string } } };
       toast.error(err.response?.data?.message || "Something went wrong.");
@@ -328,11 +317,7 @@ export default function ProductTable() {
                     products.map((product) => (
                       <tr
                         key={product.id}
-                        className={`border-b last:border-0 hover:bg-muted/40 ${
-                          deletedIds.includes(product.id)
-                            ? "pointer-events-none opacity-20"
-                            : ""
-                        }`}
+                        className="border-b last:border-0 hover:bg-muted/40"
                       >
                         <td className="px-6 py-4">
                           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
@@ -349,9 +334,12 @@ export default function ProductTable() {
                         </td>
 
                         <td className="px-6 py-3">
-                          <p className="font-medium">
+                          <Link
+                            href={`/admin/products/${product.id}`}
+                            className="font-medium hover:underline"
+                          >
                             {product.name}
-                          </p>
+                          </Link>
                           <p className="text-xs text-muted-foreground">
                             {product.slug}
                           </p>
@@ -388,46 +376,38 @@ export default function ProductTable() {
                         </td>
 
                         <td className="px-6 py-4 text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                disabled={deletedIds.includes(product.id)}
-                              >
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem asChild>
-                                <Link
-                                  href={`/admin/products/${product.id}`}
-                                >
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  View
-                                </Link>
-                              </DropdownMenuItem>
-
-                              <DropdownMenuItem asChild>
-                                <Link
-                                  href={`/admin/products/edit/${product.id}`}
-                                >
-                                  <Pencil className="mr-2 h-4 w-4" />
-                                  Edit
-                                </Link>
-                              </DropdownMenuItem>
-
-                              <DropdownMenuSeparator />
-
-                              <DropdownMenuItem className="text-red-600 focus:text-red-600"
-                                onSelect={() => setProductToDelete(product)}
-                              >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className={
+                                deletingId === product.id
+                                  ? "pointer-events-none opacity-50"
+                                  : undefined
+                              }
+                            >
+                              <Link href={`/admin/products/edit/${product.id}`}>
+                                <Pencil className="h-4 w-4" />
+                                Edit
+                              </Link>
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40"
+                              onClick={() => setProductToDelete(product)}
+                              disabled={deletingId === product.id}
+                              title="Delete product"
+                              aria-label={`Delete ${product.name}`}
+                            >
+                              {deletingId === product.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))

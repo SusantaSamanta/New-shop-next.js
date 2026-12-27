@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil, Package } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
@@ -46,6 +46,7 @@ const formatDate = (value: string) =>
     });
 
 export default function ProductDetailsPage() {
+    const router = useRouter();
     const { id } = useParams<{ id: string }>();
 
     const [product, setProduct] = useState<Product | null>(null);
@@ -100,13 +101,12 @@ export default function ProductDetailsPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <Button
-                        asChild
                         variant="outline"
                         size="icon"
+                        onClick={() => router.back()}
+                        className="p-2"
                     >
-                        <Link href="..">
-                            <ArrowLeft className="h-4 w-4" />
-                        </Link>
+                        <ArrowLeft className="h-4 w-4" />
                     </Button>
 
                     <div>

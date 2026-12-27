@@ -110,7 +110,11 @@ export default function ProductCard({
                         {quantity === 0 ? (
                             <button
                                 type="button"
-                                onClick={() => updateQuantity(1)}
+                                onClick={(e) => {
+                                    updateQuantity(1)
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                }}
                                 className="h-10 min-w-14 sm:min-w-20 rounded-lg border border-green-700 bg-green-50 dark:bg-green-500/10 px-4 text-sm font-bold text-green-800 dark:text-green-100 transition hover:bg-green-100"
                             >
                                 ADD
@@ -120,9 +124,11 @@ export default function ProductCard({
                             <div className="flex h-10 min-w-18 sm:min-w-20 items-center justify-between rounded-lg bg-green-700 px-2 text-white">
                                 <button
                                     type="button"
-                                    onClick={() =>
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
                                         updateQuantity(Math.max(0, quantity - 1))
-                                    }
+                                    }}
                                     aria-label="Decrease quantity"
                                     className="flex h-full w-6 items-center justify-center hover:text-green-200"
                                 >
@@ -135,9 +141,11 @@ export default function ProductCard({
 
                                 <button
                                     type="button"
-                                    onClick={() =>
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
                                         updateQuantity(quantity + 1)
-                                    }
+                                    }}
                                     aria-label="Increase quantity"
                                     className="flex h-full w-6 items-center justify-center hover:text-green-200"
                                 >

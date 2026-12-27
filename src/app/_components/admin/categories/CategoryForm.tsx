@@ -109,8 +109,9 @@ export default function CategoryForm() {
                     data
                 );
             toast.success(response.data.message);
+            router.back();
             if (id) {
-                router.push("/admin/categories");
+                // router.back();
             } else {
                 form.reset();
             }
