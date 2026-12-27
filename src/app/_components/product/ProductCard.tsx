@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import Link from "next/link";
+import { useCart } from "@/context/CartContext";
 
 export type Product = {
     id: string;
@@ -17,15 +18,20 @@ export type Product = {
 type ProductCardProps = {
     width: 'auto' | 'fixed'
     product: Product;
-    onQuantityChange?: (product: Product, quantity: number) => void;
 };
 
 export default function ProductCard({
     width,
     product,
-    onQuantityChange,
 }: ProductCardProps) {
     const [quantity, setQuantity] = useState(0);
+    const { cartItems, increaseQuantity, decreaseQuantity } = useCart();
+
+    useEffect(() => {
+        const a = cartItems.find(item => item.id === product.id)
+        setQuantity(a?.quantity || 0)
+    }, [cartItems])
+
 
     const discount =
         product.originalPrice > product.price
@@ -38,7 +44,7 @@ export default function ProductCard({
 
     const updateQuantity = (newQuantity: number) => {
         setQuantity(newQuantity);
-        onQuantityChange?.(product, newQuantity);
+        // onQuantityChange?.(product, newQuantity);
     };
 
 
@@ -111,26 +117,28 @@ export default function ProductCard({
                             <button
                                 type="button"
                                 onClick={(e) => {
-                                    updateQuantity(1)
+                                    increaseQuantity(product)
                                     e.preventDefault();
                                     e.stopPropagation();
                                 }}
-                                className="h-10 min-w-14 sm:min-w-20 rounded-lg border border-green-700 bg-green-50 dark:bg-green-500/10 px-4 text-sm font-bold text-green-800 dark:text-green-100 transition hover:bg-green-100"
+                                className="h-10 min-w-14 sm:min-w-20 rounded-lg border border-green-700 bg-green-50 dark:bg-green-500/10 px-4 text-sm font-bold text-green-800 dark:text-green-100 transition hover:bg-green-100 cursor-pointer"
                             >
                                 ADD
                             </button>
                         ) : (
                             /* Quantity Selector */
-                            <div className="flex h-10 min-w-18 sm:min-w-20 items-center justify-between rounded-lg bg-green-700 px-2 text-white">
+                            <div
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                }}
+                                className="flex h-10 min-w-18 sm:min-w-20 gap-1 items-center justify-between rounded-lg bg-green-700 px-2 text-white"
+                            >
                                 <button
                                     type="button"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        updateQuantity(Math.max(0, quantity - 1))
-                                    }}
+                                    onClick={() => decreaseQuantity(product.id)}
                                     aria-label="Decrease quantity"
-                                    className="flex h-full w-6 items-center justify-center hover:text-green-200"
+                                    className="flex h-6 w-6 rounded-full items-center justify-center hover:bg-green-800/80 cursor-pointer"
                                 >
                                     <Minus size={15} strokeWidth={2.5} />
                                 </button>
@@ -141,13 +149,9 @@ export default function ProductCard({
 
                                 <button
                                     type="button"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        updateQuantity(quantity + 1)
-                                    }}
+                                    onClick={() => increaseQuantity(product)}
                                     aria-label="Increase quantity"
-                                    className="flex h-full w-6 items-center justify-center hover:text-green-200"
+                                    className="flex h-6 w-6 rounded-full items-center justify-center hover:bg-green-800/80 cursor-pointer"
                                 >
                                     <Plus size={15} strokeWidth={2.5} />
                                 </button>

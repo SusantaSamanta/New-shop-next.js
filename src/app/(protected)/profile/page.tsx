@@ -352,14 +352,12 @@ export default function ProfilePage() {
                     title="Recently Viewed"
                     href="/category/collection/breakfast"
                     products={products}
-                    onQuantityChange={() => { }}
                 />
 
                 <ProductSection
                     title="Suggestions for You"
                     href="/category/collection/breakfast"
                     products={products}
-                    onQuantityChange={() => { }}
                 />
 
 

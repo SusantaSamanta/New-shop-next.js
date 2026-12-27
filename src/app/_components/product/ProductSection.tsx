@@ -18,14 +18,12 @@ type ProductSectionProps = {
     title: string;
     href: string;
     products: Product[];
-    onQuantityChange?: (product: Product, quantity: number) => void;
 };
 
 const ProductSection = ({
     title,
     href,
     products,
-    onQuantityChange,
 }: ProductSectionProps) => {
     if (!products || products.length === 0) return null;
 
@@ -59,7 +57,6 @@ const ProductSection = ({
 
                 <ProductCarouselContent
                     products={products}
-                    onQuantityChange={onQuantityChange}
                 />
 
             </Carousel>
@@ -72,10 +69,8 @@ export default ProductSection;
 
 function ProductCarouselContent({
     products,
-    onQuantityChange,
 }: {
     products: Product[];
-    onQuantityChange?: (product: Product, quantity: number) => void;
 }) {
     const {
         scrollPrev,
@@ -108,7 +103,6 @@ function ProductCarouselContent({
                             <ProductCard
                                 width="fixed"
                                 product={product}
-                                onQuantityChange={onQuantityChange}
                             />
                         </CarouselItem>
                     ))}

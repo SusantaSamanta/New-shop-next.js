@@ -153,14 +153,12 @@ export default function Home() {
           title="Breakfast & Dairy"
           href="/category/collection/breakfast"
           products={products}
-          onQuantityChange={handleQuantityChange}
         />
 
         <ProductSection
           title="Fresh Fruits"
           href="/category/fruits"
           products={products}
-          onQuantityChange={handleQuantityChange}
         />
 
 

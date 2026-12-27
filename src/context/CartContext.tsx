@@ -1,5 +1,6 @@
 "use client";
 
+import { Product } from "@/app/_components/product/ProductCard";
 import {
     createContext,
     useContext,
@@ -13,6 +14,8 @@ interface CartItem {
     name: string;
     image: string;
     price: number;
+    originalPrice: number;
+    unit: string;
     quantity: number;
 }
 
@@ -21,10 +24,7 @@ interface CartContextType {
     isCartOpen: boolean;
     setIsCartOpen: (value: boolean) => void;
 
-    addToCart: (product: Omit<CartItem, "quantity">) => void;
-    removeFromCart: (id: string) => void;
-
-    increaseQuantity: (id: string) => void;
+    increaseQuantity: (item: Product) => void;
     decreaseQuantity: (id: string) => void;
 
     clearCart: () => void;
@@ -36,54 +36,26 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | null>(null);
 
 export const CartProvider = ({ children, }: { children: ReactNode; }) => {
-    
+
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
     const [isCartOpen, setIsCartOpen] = useState(false);
 
-    const addToCart = (product: Omit<CartItem, "quantity">) => {
-        setCartItems((prev) => {
-            const existingItem = prev.find(
-                (item) => item.id === product.id
-            );
-
-            if (existingItem) {
-                return prev.map((item) =>
+    const increaseQuantity = (product: Product) => {
+        if (cartItems.some((item) => item.id === product.id)) {
+            setCartItems((prev) =>
+                prev.map((item) =>
                     item.id === product.id
                         ? {
                             ...item,
                             quantity: item.quantity + 1,
                         }
                         : item
-                );
-            }
-
-            return [
-                ...prev,
-                {
-                    ...product,
-                    quantity: 1,
-                },
-            ];
-        });
-    };
-
-    const removeFromCart = (id: string) => {
-        setCartItems((prev) =>
-            prev.filter((item) => item.id !== id)
-        );
-    };
-
-    const increaseQuantity = (id: string) => {
-        setCartItems((prev) =>
-            prev.map((item) =>
-                item.id === id
-                    ? {
-                        ...item,
-                        quantity: item.quantity + 1,
-                    }
-                    : item
-            )
-        );
+                )
+            );
+        } else { // for first time 
+            setCartItems(prev => [...prev, { ...product, quantity: 1 }]);
+        }
     };
 
     const decreaseQuantity = (id: string) => {
@@ -127,8 +99,8 @@ export const CartProvider = ({ children, }: { children: ReactNode; }) => {
                 isCartOpen,
                 setIsCartOpen,
 
-                addToCart,
-                removeFromCart,
+                // addToCart,
+                // removeFromCart,
 
                 increaseQuantity,
                 decreaseQuantity,
